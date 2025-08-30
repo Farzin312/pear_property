@@ -26,7 +26,7 @@ type Message = { role: "user" | "assistant"; text: string };
 const GREETING = "Hi! How can I help you today?";
 
 /** === Limits (only additions) === */
-const MAX_TURNS = 12; // keep last 12 messages total (user+assistant)
+const MAX_TURNS = 7; // keep last 12 messages total (user+assistant)
 const MAX_PAYLOAD_CHARS = 8000; // hard cap for JSON payload size
 const MAX_CONTEXT_DOCS = 3; // send at most 3 context chunks
 const MAX_CONTEXT_LEN = 400; // each chunk truncated to 400 chars
