@@ -25,6 +25,12 @@ type HNSWConstructor = new (opts: {
 type Message = { role: "user" | "assistant"; text: string };
 const GREETING = "Hi! How can I help you today?";
 
+/** === Limits (only additions) === */
+const MAX_TURNS = 12; // keep last 12 messages total (user+assistant)
+const MAX_PAYLOAD_CHARS = 8000; // hard cap for JSON payload size
+const MAX_CONTEXT_DOCS = 3; // send at most 3 context chunks
+const MAX_CONTEXT_LEN = 400; // each chunk truncated to 400 chars
+
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Message[]>([]);
@@ -124,16 +130,31 @@ export default function ChatWidget() {
           const { keys } = await memoRef.current!.index.query(qEmb, k);
           contextChunks = keys
             .map((id) => memoRef.current!.docsMap.get(id))
-            .filter((t): t is string => !!t);
+            .filter((t): t is string => !!t)
+            .slice(0, MAX_CONTEXT_DOCS) // limit docs
+            .map((t) =>
+              t.length > MAX_CONTEXT_LEN ? t.slice(0, MAX_CONTEXT_LEN) : t
+            ); // truncate
         } catch {
           /* silent – proceed without context */
         }
       }
 
+      // === Limit history & payload ===
+      let history = [...msgs, userMsg].slice(-MAX_TURNS);
+      let payload = { messages: history, contextChunks };
+      let raw = JSON.stringify(payload);
+
+      while (raw.length > MAX_PAYLOAD_CHARS && history.length > 1) {
+        history = history.slice(1);
+        payload = { messages: history, contextChunks };
+        raw = JSON.stringify(payload);
+      }
+
       const resp = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: [...msgs, userMsg], contextChunks }),
+        body: raw,
       });
 
       const ct = resp.headers.get("content-type") || "";

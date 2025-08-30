@@ -48,7 +48,7 @@ export default function MessageRow({
 
       {/* Right avatar for user */}
       {!isBot && (
-        <div className="ml-2 mt-0.5 h-7 w-7 overflow-hidden rounded-full border border-slate-200">
+        <div className="ml-2 mt-0.5 h-7 w-7 overflow-hidden rounded-full border border-slate-200 bg-gray-600">
           <Image src={avatar} alt="You" width={28} height={28} />
         </div>
       )}

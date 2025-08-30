@@ -78,12 +78,13 @@ export default function AboutHero() {
               <div className="absolute inset-0 bg-[radial-gradient(60%_45%_at_20%_10%,rgba(115,152,29,0.08),transparent_60%),radial-gradient(60%_45%_at_85%_0%,rgba(217,121,19,0.06),transparent_60%)]" />
               <div className="relative aspect-[16/10] w-full">
                 <Image
-                  src="/images/pexels-davidmcbee-1486785.jpg"
-                  alt="Quiet neighborhood street"
+                  src="/images/about/closing-deal.jpg"
+                  alt="Closing Deal"
                   fill
                   className="object-cover"
-                  sizes="(max-width:768px) 100vw, 50vw"
+                  sizes="(max-width:500px) 100vw, 50vw"
                   priority
+                  unoptimized
                 />
                 <div className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-[#0F172A1A] bg-white/90 px-3 py-1.5 text-xs font-medium text-[color:var(--ink)] shadow-md backdrop-blur">
                   <ScanSearch className="h-4 w-4 text-[color:var(--pear)]" />

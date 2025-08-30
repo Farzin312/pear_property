@@ -1,16 +1,29 @@
-import React from "react";
+import type { Metadata } from "next";
 import Hero from "@/components/Hero";
-import AboutUs from "@/components/AbousUs";
+import AboutUs from "@/components/AboutUs";
 import TrendingProperties from "@/components/listings/TrendingProperties";
 
-function page() {
+export const metadata: Metadata = {
+  title: "Find Your Perfect Match: Buyers & Sellers Meet Here",
+  description:
+    "Any property. Any condition. Connect with buyers and sellers in your area — no realtor necessary.",
+  alternates: { canonical: "/" },
+};
+
+export default function Page() {
   return (
-    <div>
-      <Hero />
-      <TrendingProperties />
-      <AboutUs />
-    </div>
+    <>
+      <section id="hero" aria-label="Intro">
+        <Hero />
+      </section>
+
+      <section id="trending" aria-label="Trending properties">
+        <TrendingProperties />
+      </section>
+
+      <section id="about" aria-label="About Property Pear">
+        <AboutUs />
+      </section>
+    </>
   );
 }
-
-export default page;
