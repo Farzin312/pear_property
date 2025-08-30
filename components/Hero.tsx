@@ -140,7 +140,7 @@ export default function Hero() {
 
             <div className="mx-auto w-full max-w-[760px]">
               {/* --- IMAGE GRID (unchanged) --- */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5 items-start">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5 items-start p-6">
                 <DecoratedImage
                   src="/images/hero/image2.jpg"
                   alt="Stone cottage at dusk"
