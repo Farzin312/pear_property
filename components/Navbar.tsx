@@ -6,10 +6,10 @@ import { LogoutButton } from "@/components/logout-button";
 import { createClient } from "@/lib/supabase/server";
 
 const NAV_ITEMS: NavItem[] = [
-  { label: "Blog", href: "/blog" },
+  { label: "About Us", href: "/aboutus" },
+  { label: "Properties", href: "/properties" },
   { label: "Contact", href: "/contact" },
   { label: "Dashboard", href: "/dashboard" },
-  { label: "Properties", href: "/properties" },
 ];
 
 export default async function Navbar() {

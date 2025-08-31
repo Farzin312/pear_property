@@ -4,13 +4,8 @@ import PropertyCard, {
   PublicProperty,
 } from "@/components/reusable/PropertyCard";
 import { Button } from "@/components/reusable/Button";
-
-const BRAND = {
-  ink: "#0F172A",
-  pear: "#73981D",
-  accent: "#D97913",
-  border: "rgba(15,23,42,0.10)",
-};
+import { Section } from "./reusable/Section";
+import { ArrowRight } from "lucide-react";
 
 const MOCK: PublicProperty[] = [
   {
@@ -74,8 +69,7 @@ const MOCK: PublicProperty[] = [
 ];
 
 export default async function TrendingProperties() {
-  // TODO: replace MOCK with Supabase properties_public query (server-side)
-  const items = MOCK;
+  const items: PublicProperty[] = MOCK;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -83,56 +77,44 @@ export default async function TrendingProperties() {
     itemListElement: items.map((p, idx) => ({
       "@type": "ListItem",
       position: idx + 1,
-      url: `https://example.com/properties/${p.property_url_key}`, // update to your real domain
+      url: `https://example.com/properties/${p.property_url_key}`,
       name: p.headline,
     })),
   };
 
   return (
-    <section aria-labelledby="trending-heading" className="relative">
-      {/* Subtle top divider to connect from Hero */}
-      <div
-        aria-hidden
-        className="absolute inset-x-0 top-0 h-px"
-        style={{
-          background:
-            "linear-gradient(to right, transparent, rgba(15,23,42,0.08), transparent)",
-        }}
-      />
+    <section className="sm:ml-10 sm:mr-10">
+      <Section
+        id="trending"
+        align="center"
+        title="Trending in New York"
+        subtitle="Listings locals are saving right now"
+        emphasis="gradient"
+        emphasizeFirst={2} // start with gradient, end regular
+        // removed rightAction to keep header clean
+      >
+        {/* Soft brand wash */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10"
+          style={{
+            background:
+              "radial-gradient(60% 45% at 12% 0%, rgba(115,152,29,0.09), transparent 60%), radial-gradient(60% 45% at 92% 0%, rgba(217,121,19,0.08), transparent 62%)",
+            maskImage: "linear-gradient(to bottom, white, transparent 86%)",
+          }}
+        />
 
-      {/* Brand wash — soft, professional, not a full grid */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          background:
-            "radial-gradient(60% 45% at 12% 0%, rgba(115,152,29,0.09), transparent 60%), radial-gradient(60% 45% at 92% 0%, rgba(217,121,19,0.08), transparent 62%)",
-          maskImage: "linear-gradient(to bottom, white, transparent 86%)",
-        }}
-      />
-
-      <div className="mx-auto w-full max-w-7xl px-6 md:px-8">
-        {/* Header row */}
-        <div className="flex flex-col items-start gap-3 pt-8 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2
-              id="trending-heading"
-              className="text-xl sm:text-2xl font-semibold tracking-tight"
-              style={{ color: BRAND.ink }}
+        {/* Action row: centered on mobile, right-aligned on ≥sm */}
+        <div className="flex justify-center sm:justify-end">
+          <Link href="/properties?tag=trending">
+            <Button
+              variant="accent" // lighter visual weight than primary
+              size="lg"
+              className="gap-2 text-[#0F172A] hover:bg-[#0F172A0D]"
+              aria-label="See more trending properties"
             >
-              Trending in New York
-            </h2>
-            <p
-              className="mt-1 text-sm"
-              style={{ color: "rgba(15,23,42,0.65)" }}
-            >
-              Listings locals are saving right now
-            </p>
-          </div>
-
-          <Link href="/properties?tag=trending" className="shrink-0">
-            <Button variant="primary" size="lg" className="w-full sm:w-auto">
               See more
+              <ArrowRight className="h-4 w-4" aria-hidden />
             </Button>
           </Link>
         </div>
@@ -143,13 +125,13 @@ export default async function TrendingProperties() {
             <PropertyCard key={p.property_id} p={p} />
           ))}
         </div>
-      </div>
 
-      {/* JSON-LD for SEO */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+        {/* JSON-LD */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </Section>
     </section>
   );
 }

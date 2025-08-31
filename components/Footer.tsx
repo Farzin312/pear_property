@@ -149,8 +149,8 @@ export default function Footer() {
             <h3 className="text-sm font-semibold text-slate-900">Company</h3>
             <ul className="mt-4 space-y-2 text-sm text-slate-600">
               <li>
-                <Link href="/blog" className="hover:text-[var(--primary)]">
-                  Blog
+                <Link href="/aboutus" className="hover:text-[var(--primary)]">
+                  About Us
                 </Link>
               </li>
               <li>

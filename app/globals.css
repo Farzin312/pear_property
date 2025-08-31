@@ -71,3 +71,18 @@
   transition:background-size .25s ease
 }
 .link-underline:hover{ background-size:100% 1px }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes pp-fade-up {
+    from { opacity: 0; transform: translateY(14px) scale(.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .reveal-up {
+    animation: pp-fade-up .7s cubic-bezier(.22,.8,.25,1) both;
+    will-change: transform, opacity;
+  }
+  /* Stagger helpers */
+  .reveal-up [data-stagger="1"] { animation-delay: .06s; }
+  .reveal-up [data-stagger="2"] { animation-delay: .12s; }
+  .reveal-up [data-stagger="3"] { animation-delay: .18s; }
+}
