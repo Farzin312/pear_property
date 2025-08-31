@@ -5,6 +5,9 @@ import TrendingProperties from "@/components/TrendingProperties";
 import { Section } from "@/components/reusable/Section";
 import { PricingCard } from "@/components/reusable/PricingCard";
 import { StatStrip } from "@/components/reusable/StatStrip";
+import Services from "@/components/Services";
+import Testimonials from "@/components/Testimonials";
+import FAQ from "@/components/FAQ";
 
 export const metadata: Metadata = {
   title: "Find Your Perfect Match: Buyers & Sellers Meet Here",
@@ -57,6 +60,12 @@ export default function Page() {
       <section id="trending" aria-label="Trending properties" className="mt-12">
         <TrendingProperties />
       </section>
+      <section id="services" aria-label="Our services">
+        <Services />
+      </section>
+      <article id="testimonials" aria-label="Testimonials">
+        <Testimonials />
+      </article>
 
       <section id="pricing" aria-label="Pricing plans">
         <Section
@@ -113,6 +122,9 @@ export default function Page() {
           </div>
         </Section>
       </section>
+      <article id="faq" aria-label="Frequently Asked Questions">
+        <FAQ />
+      </article>
     </>
   );
 }
