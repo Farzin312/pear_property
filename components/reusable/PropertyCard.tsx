@@ -45,11 +45,14 @@ export default function PropertyCard({
   hrefPrefix = "/properties",
   className = "",
   showFavorites = true,
+  obfuscate = false,
 }: {
   p: PublicProperty;
   hrefPrefix?: string;
   className?: string;
   showFavorites?: boolean;
+  /** If true, blur all details except the main image and price */
+  obfuscate?: boolean;
 }) {
   const href = `${hrefPrefix}/${p.property_url_key}`;
 
@@ -62,7 +65,6 @@ export default function PropertyCard({
           "0 0 0 1px rgba(15,23,42,0.03), 0 10px 28px rgba(15,23,42,0.10)",
       }}
     >
-      {/* Ambient ring on hover (no styled-jsx) */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 rounded-2xl opacity-0 transition-opacity duration-200 group-hover:opacity-100"
@@ -89,7 +91,9 @@ export default function PropertyCard({
 
         <div className="flex flex-1 flex-col gap-2 p-4">
           <h3
-            className="line-clamp-2 text-[15px] font-semibold tracking-tight"
+            className={`line-clamp-2 text-[15px] font-semibold tracking-tight ${
+              obfuscate ? "blur-[3px] select-none" : ""
+            }`}
             style={{ color: BRAND.ink }}
           >
             {p.headline}
@@ -97,7 +101,9 @@ export default function PropertyCard({
 
           {p.marketing_summary && (
             <p
-              className="line-clamp-2 text-[13px]"
+              className={`line-clamp-2 text-[13px] ${
+                obfuscate ? "blur-[3px] select-none" : ""
+              }`}
               style={{ color: "rgba(15,23,42,0.65)" }}
             >
               {p.marketing_summary}
@@ -111,7 +117,11 @@ export default function PropertyCard({
             <span aria-hidden className="text-[#0F172A]/25">
               •
             </span>
-            <span className="text-[#0F172A]/70">
+            <span
+              className={`text-[#0F172A]/70 ${
+                obfuscate ? "blur-[3px] select-none" : ""
+              }`}
+            >
               {bedsBaths(p.bedrooms, p.bathrooms)}
             </span>
             {p.city && (
@@ -119,7 +129,11 @@ export default function PropertyCard({
                 <span aria-hidden className="text-[#0F172A]/25">
                   •
                 </span>
-                <span className="text-[#0F172A]/70">
+                <span
+                  className={`text-[#0F172A]/70 ${
+                    obfuscate ? "blur-[3px] select-none" : ""
+                  }`}
+                >
                   {p.city}
                   {p.state_region ? `, ${p.state_region}` : ""}
                 </span>
@@ -133,10 +147,24 @@ export default function PropertyCard({
             ) : (
               <span />
             )}
-            <span className="underline underline-offset-2">View details</span>
+            <span
+              className={`underline underline-offset-2 ${
+                obfuscate ? "blur-[3px] select-none" : ""
+              }`}
+            >
+              View details
+            </span>
           </div>
         </div>
       </Link>
+
+      {obfuscate && (
+        <div className="pointer-events-none absolute inset-0 flex items-start justify-end p-3">
+          <span className="rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-[#0F172A] shadow-sm">
+            Join to unlock details
+          </span>
+        </div>
+      )}
     </article>
   );
 }

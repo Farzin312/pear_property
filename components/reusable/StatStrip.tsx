@@ -78,7 +78,7 @@ export function StatStrip({
   items = [
     {
       label: "Avg. reply time",
-      value: "< 1 hr",
+      value: "1 hr",
       icon: <Clock className="h-4 w-4" />,
       accent: "ink",
     },
