@@ -111,38 +111,37 @@ export default function PropertyCard({
           )}
 
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+            {/* Price stays visible */}
             <span className="font-semibold" style={{ color: BRAND.ink }}>
               {formatPrice(p.price_usd)}
             </span>
-            <span aria-hidden className="text-[#0F172A]/25">
-              •
-            </span>
-            <span
-              className={`text-[#0F172A]/70 ${
-                obfuscate ? "blur-[3px] select-none" : ""
-              }`}
-            >
-              {bedsBaths(p.bedrooms, p.bathrooms)}
-            </span>
-            {p.city && (
+
+            {/* Hide the separator & the rest when obfuscated */}
+            {!obfuscate && (
               <>
                 <span aria-hidden className="text-[#0F172A]/25">
                   •
                 </span>
-                <span
-                  className={`text-[#0F172A]/70 ${
-                    obfuscate ? "blur-[3px] select-none" : ""
-                  }`}
-                >
-                  {p.city}
-                  {p.state_region ? `, ${p.state_region}` : ""}
+                <span className="text-[#0F172A]/70">
+                  {bedsBaths(p.bedrooms, p.bathrooms)}
                 </span>
+                {p.city && (
+                  <>
+                    <span aria-hidden className="text-[#0F172A]/25">
+                      •
+                    </span>
+                    <span className="text-[#0F172A]/70">
+                      {p.city}
+                      {p.state_region ? `, ${p.state_region}` : ""}
+                    </span>
+                  </>
+                )}
               </>
             )}
           </div>
 
           <div className="mt-2 flex items-center justify-between text-xs text-[#0F172A]/60">
-            {showFavorites ? (
+            {showFavorites && !obfuscate ? (
               <span>❤ {p.favorite_count ?? 0} saved</span>
             ) : (
               <span />

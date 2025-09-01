@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { Check, ChevronsUpDown, X } from "lucide-react";
 import { Button } from "@/components/reusable/Button";
 import {
   Popover,
@@ -28,6 +28,7 @@ export function Combobox({
   options,
   allowCustom = false,
   disabled = false,
+  showClear = true, // NEW: explicitly show "Clear" item
 }: {
   label?: string;
   placeholder?: string;
@@ -36,12 +37,13 @@ export function Combobox({
   options: ComboboxOption[];
   allowCustom?: boolean;
   disabled?: boolean;
+  showClear?: boolean;
 }) {
   const [open, setOpen] = React.useState(false);
   const [input, setInput] = React.useState("");
 
-  const selectedLabel =
-    options.find((o) => o.value === value)?.label ?? value ?? "";
+  const selected = options.find((o) => o.value === value);
+  const selectedLabel = selected?.label ?? value ?? "";
 
   const useTyped = () => {
     onChange(input.trim());
@@ -49,7 +51,7 @@ export function Combobox({
   };
 
   return (
-    <div>
+    <div className="w-full">
       {label && (
         <label className="mb-1 block text-sm font-medium text-[#0F172A]">
           {label}
@@ -62,25 +64,48 @@ export function Combobox({
             disabled={disabled}
             className={clsx(
               "flex w-full items-center justify-between rounded-xl border border-[#0F172A1A] bg-white px-3.5 py-2.5 text-left text-[15px] text-[#0F172A] outline-none focus:ring-2 focus:ring-[#73981D33]",
+              "min-h-[44px]", // mobile hit target
               disabled && "opacity-60 cursor-not-allowed"
             )}
           >
-            <span className={selectedLabel ? "" : "text-[#0F172A]/45"}>
+            <span className={selectedLabel ? "truncate" : "text-[#0F172A]/45"}>
               {selectedLabel || placeholder || "Select"}
             </span>
             <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
           </button>
         </PopoverTrigger>
-        <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
+        {/* Solid, branded surface (no transparent popover) */}
+        <PopoverContent
+          className={clsx(
+            "w-[var(--radix-popover-trigger-width)] p-0 overflow-hidden rounded-xl",
+            "bg-white/95 supports-[backdrop-filter]:bg-white/85 backdrop-blur",
+            "border border-[#0F172A14] shadow-xl"
+          )}
+          align="start"
+        >
           <Command shouldFilter={false}>
             <CommandInput
               value={input}
-              onValueChange={(v) => setInput(v)}
+              onValueChange={(v: string) => setInput(v)}
               placeholder={placeholder || "Type to search…"}
             />
             <CommandEmpty>No results.</CommandEmpty>
             <CommandList>
               <CommandGroup>
+                {showClear && (
+                  <CommandItem
+                    value="__clear__"
+                    onSelect={() => {
+                      onChange("");
+                      setInput("");
+                      setOpen(false);
+                    }}
+                  >
+                    <X className="mr-2 h-4 w-4 opacity-70" />
+                    Clear
+                  </CommandItem>
+                )}
+
                 {options
                   .filter((o) =>
                     (input || "").length === 0
@@ -95,6 +120,8 @@ export function Combobox({
                         onChange(o.value);
                         setOpen(false);
                       }}
+                      // subtle brand hover
+                      className="data-[selected=true]:bg-[#F4FAE9] data-[selected=true]:text-[#0F172A]"
                     >
                       <Check
                         className={clsx(
@@ -102,7 +129,7 @@ export function Combobox({
                           value === o.value ? "opacity-100" : "opacity-0"
                         )}
                       />
-                      {o.label}
+                      <span className="truncate">{o.label}</span>
                     </CommandItem>
                   ))}
               </CommandGroup>

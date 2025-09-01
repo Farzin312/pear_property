@@ -6,6 +6,7 @@ import PropertyCard, {
 import { Button } from "@/components/reusable/Button";
 import { Section } from "./reusable/Section";
 import { ArrowRight } from "lucide-react";
+import { getViewer } from "@/lib/auth/viewer"; // 🔐 check buyer status
 
 const MOCK: PublicProperty[] = [
   {
@@ -71,6 +72,10 @@ const MOCK: PublicProperty[] = [
 export default async function TrendingProperties() {
   const items: PublicProperty[] = MOCK;
 
+  // ✅ Only buyers see full details
+  const viewer = await getViewer();
+  const canSeeDetails = viewer.isLoggedIn && viewer.buyerActive;
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -90,8 +95,7 @@ export default async function TrendingProperties() {
         title="Trending in New York"
         subtitle="Listings locals are saving right now"
         emphasis="gradient"
-        emphasizeFirst={2} // start with gradient, end regular
-        // removed rightAction to keep header clean
+        emphasizeFirst={2}
       >
         {/* Soft brand wash */}
         <div
@@ -104,11 +108,10 @@ export default async function TrendingProperties() {
           }}
         />
 
-        {/* Action row: centered on mobile, right-aligned on ≥sm */}
         <div className="flex justify-center sm:justify-end">
           <Link href="/properties?tag=trending">
             <Button
-              variant="accent" // lighter visual weight than primary
+              variant="accent"
               size="lg"
               className="gap-2 text-[#0F172A] hover:bg-[#0F172A0D]"
               aria-label="See more trending properties"
@@ -122,7 +125,12 @@ export default async function TrendingProperties() {
         {/* Cards */}
         <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
           {items.slice(0, 4).map((p) => (
-            <PropertyCard key={p.property_id} p={p} />
+            <PropertyCard
+              key={p.property_id}
+              p={p}
+              obfuscate={!canSeeDetails} // 👈 blur all but image + price
+              showFavorites={canSeeDetails} // hide favorites for non-buyers
+            />
           ))}
         </div>
 

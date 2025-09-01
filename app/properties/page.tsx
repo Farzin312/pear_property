@@ -71,6 +71,7 @@ const FiltersSchema = z
   }));
 
 type SearchParams = { [key: string]: string | string[] | undefined };
+type PageProps = { searchParams: Promise<SearchParams> };
 
 function nextUrl(
   searchParams: SearchParams,
@@ -89,12 +90,11 @@ function nextUrl(
   return q ? `/properties?${q}` : "/properties";
 }
 
-export default async function PropertiesPage({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
-  const parsed = FiltersSchema.safeParse(searchParams);
+export default async function PropertiesPage({ searchParams }: PageProps) {
+  // 🔑 Next.js 15+ hands this in as a Promise — await it first
+  const rawSearchParams = await searchParams;
+
+  const parsed = FiltersSchema.safeParse(rawSearchParams);
   const filters = parsed.success ? parsed.data : FiltersSchema.parse({});
 
   const {
@@ -254,7 +254,7 @@ export default async function PropertiesPage({
           total={total}
           page={page}
           perPage={per_page}
-          searchParams={searchParams}
+          searchParams={rawSearchParams}
           makeUrl={nextUrl}
         />
       )}
