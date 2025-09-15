@@ -15,7 +15,7 @@ export default async function DashboardLayout({
 }) {
   const viewer = await getViewer();
   // Require sign-in (not admin-only)
-  if (!viewer?.isLoggedIn) redirect("/login");
+  if (!viewer?.isLoggedIn) redirect("/auth/login");
 
   const userLabel = viewer.email ?? viewer.userId ?? "You";
 

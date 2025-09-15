@@ -21,7 +21,7 @@ const STATIC_ROUTES: Array<{
   // { path: "/ny/new-york", changeFrequency: "weekly", priority: 0.8 },
 ];
 
-export const revalidate = 60 * 60; // regenerate sitemap at most hourly (server-only)
+export const revalidate = 3600; // regenerate sitemap at most hourly (server-only)
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
