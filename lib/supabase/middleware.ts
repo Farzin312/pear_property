@@ -3,11 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Only these require auth:
 const PROTECTED_PREFIXES = [
-  "/dashboard",
-  "/favorites",
-  "/messages",
-  "/sell",
-  "/faq"
+  "/faq*/",
 ];
 
 export async function updateSession(request: NextRequest) {
@@ -55,3 +51,9 @@ export async function updateSession(request: NextRequest) {
   // Unknown paths will hit not-found.tsx as desired.
   return supabaseResponse;
 }
+
+/*  "/dashboard",
+  "/favorites",
+  "/messages",
+  "/sell",
+  "/faq"*/ 

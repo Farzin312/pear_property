@@ -3,6 +3,7 @@ import { createClient as createSupabaseServerClient } from "@/lib/supabase/serve
 export type Viewer = {
   userId: string | null;
   isLoggedIn: boolean;
+  email?: string | null;
   buyerActive: boolean; // active buyer subscription
 };
 

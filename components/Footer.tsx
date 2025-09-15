@@ -196,7 +196,7 @@ export default function Footer() {
                 name="email"
                 type="email"
                 required
-                placeholder="you@example.com"
+                placeholder="Info@propertypear.com"
                 className="w-full rounded-[8px] border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 shadow-inner outline-none focus:ring-2 focus:ring-[rgba(115,152,29,0.25)]"
               />
               <input type="hidden" name="source" value="footer" />

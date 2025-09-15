@@ -12,9 +12,9 @@ export default async function Services() {
       title="What we do for Buyers & Sellers"
       subtitle="No realtor necessary—connect directly, faster."
       emphasis="gradient"
-      emphasizeFirst={2}
+      emphasizeLast={3}
     >
-      <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:px-8 sm:gap-8 lg:grid-cols-2">
         {/* Buyer */}
         <article className="group relative overflow-hidden rounded-[24px] border border-[#0F172A14] bg-white shadow-[0_10px_30px_rgba(15,23,42,0.08)]">
           <div
@@ -27,7 +27,7 @@ export default async function Services() {
           />
           <div className="relative h-56 sm:h-64">
             <Image
-              src="/images/services/buyer.jpg"
+              src="/images/about/buyer.jpg"
               alt="Buyer discovering properties and messaging sellers"
               fill
               className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
@@ -95,7 +95,7 @@ export default async function Services() {
           />
           <div className="relative h-56 sm:h-64">
             <Image
-              src="/images/services/seller.jpg"
+              src="/images/about/seller.jpg"
               alt="Seller preparing a listing and meeting buyers"
               fill
               className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
@@ -151,7 +151,7 @@ export default async function Services() {
       </div>
 
       {/* Brand statement */}
-      <div className="mt-10 rounded-2xl border border-[#0F172A14] bg-white/95 p-5 text-center shadow-sm">
+      <div className="mt-10 md:px-8 rounded-2xl border border-[#0F172A14] bg-white/95 p-5 text-center shadow-sm">
         <p className="text-[15px] leading-7 text-[#0F172A]/75">
           <span className="font-semibold text-[#0F172A]">Property Pear</span> —
           Real Estate.
