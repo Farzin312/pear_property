@@ -2,13 +2,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient as createSupabaseServerClient } from "@/lib/supabase/server";
 
-type RouteContext = {
-  params: Record<string, string | string[]>;
-};
-
-export async function GET(_req: NextRequest, ctx: RouteContext) {
-  const raw = ctx.params["url_key"];
-  const url_key = Array.isArray(raw) ? raw[0] : raw;
+export async function GET(
+  _req: NextRequest,
+  { params }: { params: { url_key: string } }
+) {
+  const url_key = params.url_key;
 
   if (!url_key) {
     return NextResponse.json({ error: "Missing url_key" }, { status: 400 });
@@ -94,10 +92,11 @@ export async function GET(_req: NextRequest, ctx: RouteContext) {
       );
     }
   } else if (p.city) {
+    // If you want partial matches, change to .ilike("city", `%${p.city}%`)
     const { data: avgRows } = await supabase
       .from("properties_public")
       .select("price_usd")
-      .ilike("city", p.city) // change to `%${p.city}%` if partial match desired
+      .eq("city", p.city)
       .not("price_usd", "is", null)
       .limit(500);
 

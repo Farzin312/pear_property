@@ -167,8 +167,12 @@ export default async function PropertyDetailsPage(props: PageProps) {
   }
 
   // ---- Gate: if neither buyer nor seller, require login --------------------------------
-  if (!isBuyer && !isSellerViewer) {
-    redirect("/auth/login");
+  const allowPublicPreview = allowPreview === true;
+
+  if (!isBuyer && !isSellerViewer && !allowPublicPreview) {
+    redirect(
+      `/auth/login?redirectTo=${encodeURIComponent(`/properties/${slug}`)}`
+    );
   }
 
   // ---- Images --------------------------------------------------------------------------
