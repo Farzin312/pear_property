@@ -1,12 +1,11 @@
 // app/api/properties/[url_key]/quickview/route.ts
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import { createClient as createSupabaseServerClient } from "@/lib/supabase/server";
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: { url_key: string } }
-) {
-  const url_key = params.url_key;
+type ParamsShape = { params: { url_key: string } };
+
+export async function GET(_req: Request, ctx: unknown) {
+  const { url_key } = (ctx as ParamsShape).params;
 
   if (!url_key) {
     return NextResponse.json({ error: "Missing url_key" }, { status: 400 });
@@ -92,7 +91,6 @@ export async function GET(
       );
     }
   } else if (p.city) {
-    // If you want partial matches, change to .ilike("city", `%${p.city}%`)
     const { data: avgRows } = await supabase
       .from("properties_public")
       .select("price_usd")

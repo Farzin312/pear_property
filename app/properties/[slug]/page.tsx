@@ -294,11 +294,10 @@ export default async function PropertyDetailsPage(props: PageProps) {
           .map((p) => {
             const href = isBuyer
               ? `/properties/${p.property_url_key}`
-              : allowPreview
-              ? `/auth/login?from=${encodeURIComponent(
+              : `/auth/login?redirectTo=${encodeURIComponent(
                   `/properties/${p.property_url_key}`
-                )}`
-              : "/auth/login";
+                )}`;
+
             return {
               id: p.property_id as string,
               title: (p.headline as string) ?? "Nearby home",
