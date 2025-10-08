@@ -39,9 +39,10 @@ export function InfoSection({ className = "" }: { className?: string }) {
 
   return (
     <Section
-      eyebrow="What matters to us"
       title="Built for clarity and confidence"
       subtitle="Three principles guide every interaction across Pear Property."
+      emphasis="gradient"
+      emphasizeLast={3}
       align="center"
       className={className}
     >

@@ -1,5 +1,9 @@
 import Link from "next/link";
 import Logo from "@/components/reusable/Logo";
+import FooterSubscribeClient from "@/components/footer/FooterSubscribeClient";
+import FooterLegalClient from "@/components/footer/FooterLegalClient";
+import FooterPrivacyInlineClient from "@/components/footer/FooterPrivacyInlineClient";
+import React from "react";
 
 export default function Footer() {
   // Organization JSON-LD for SEO
@@ -7,7 +11,7 @@ export default function Footer() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "Pear Property",
-    url: "https://pearproperty.example", // set to your real domain
+    url: "https://pearproperty.example", // TODO: update to real domain
     logo: "/logo.png",
     sameAs: [
       "https://twitter.com/yourbrand",
@@ -59,14 +63,14 @@ export default function Footer() {
                 <li>
                   <Link
                     href="https://twitter.com/yourbrand"
-                    className="hover:text-[var(--primary)]"
+                    className="hover:text-[var(--primary)] leading-none inline-flex items-center"
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Visit us on X"
+                    aria-label="Visit us on X (Twitter)"
                   >
                     <svg
                       viewBox="0 0 24 24"
-                      className="h-5 w-5"
+                      className="h-5 w-5 block"
                       fill="currentColor"
                       aria-hidden="true"
                     >
@@ -77,14 +81,14 @@ export default function Footer() {
                 <li>
                   <Link
                     href="https://www.linkedin.com/company/yourbrand"
-                    className="hover:text-[var(--primary)]"
+                    className="hover:text-[var(--primary)] leading-none inline-flex items-center"
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Visit us on LinkedIn"
                   >
                     <svg
                       viewBox="0 0 24 24"
-                      className="h-5 w-5"
+                      className="h-5 w-5 block"
                       fill="currentColor"
                       aria-hidden="true"
                     >
@@ -95,18 +99,18 @@ export default function Footer() {
                 <li>
                   <Link
                     href="https://www.instagram.com/yourbrand"
-                    className="hover:text-[var(--primary)]"
+                    className="hover:text-[var(--primary)] leading-none inline-flex items-center"
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Visit us on Instagram"
                   >
                     <svg
                       viewBox="0 0 24 24"
-                      className="h-5 w-5"
+                      className="h-5 w-5 block"
                       fill="currentColor"
                       aria-hidden="true"
                     >
-                      <path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.35 3.608 1.326.975.976 1.264 2.243 1.326 3.61.058 1.265.07 1.645.07 4.85s-.012 3.584-.07 4.85c-.062 1.366-.35 2.633-1.326 3.608-.975.975-2.242 1.264-3.608 1.326-1.265.058-1.645.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.062-2.633-.35-3.608-1.326-.975-.975-1.264-2.242-1.326-3.608C2.175 15.647 2.163 15.267 2.163 12s.012-3.584.07-4.85c.062-1.366.35-2.633 1.326-3.608C4.534 2.583 5.801 2.295 7.167 2.233 8.433 2.175 8.813 2.163 12 2.163zm0 1.622c-3.144 0-3.513.012-4.746.07-1.02.047-1.575.216-1.943.362-.489.19-.84.417-1.21.787-.37.37-.598.72-.787 1.21-.146.368-.315.923-.362 1.943-.058 1.233-.07 1.602-.07 4.746s.012 3.513.07 4.746c.047 1.02.216 1.575.362 1.943.19.489.417.84.787 1.21.37.37.72.598 1.21.787.368.146.923.315 1.943.362 1.233.058 1.602.07 4.746.07s3.513-.012 4.746-.07z" />
+                      <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm0 2a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM19 6.75a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Z" />
                     </svg>
                   </Link>
                 </li>
@@ -127,17 +131,20 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/areas" className="hover:text-[var(--primary)]">
+                <Link
+                  href="/properties"
+                  className="hover:text-[var(--primary)]"
+                >
                   Neighborhoods
                 </Link>
               </li>
               <li>
-                <Link href="/favorites" className="hover:text-[var(--primary)]">
+                <Link href="/dashboard" className="hover:text-[var(--primary)]">
                   Your Favorites
                 </Link>
               </li>
               <li>
-                <Link href="/sell" className="hover:text-[var(--primary)]">
+                <Link href="/dashboard" className="hover:text-[var(--primary)]">
                   List a Property
                 </Link>
               </li>
@@ -159,7 +166,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/dashhaord" className="hover:text-[var(--primary)]">
+                <Link href="/dashboard" className="hover:text-[var(--primary)]">
                   Dashboard
                 </Link>
               </li>
@@ -183,40 +190,12 @@ export default function Footer() {
               Get the latest listings and market insights.
             </p>
 
-            <form
-              method="post"
-              action="/newsletter"
-              className="mt-4 flex w-full flex-col items-stretch gap-2 sm:flex-row"
-            >
-              <label htmlFor="footer-email" className="sr-only">
-                Email address
-              </label>
-              <input
-                id="footer-email"
-                name="email"
-                type="email"
-                required
-                placeholder="Info@propertypear.com"
-                className="w-full rounded-[8px] border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 shadow-inner outline-none focus:ring-2 focus:ring-[rgba(115,152,29,0.25)]"
-              />
-              <input type="hidden" name="source" value="footer" />
-              <button
-                type="submit"
-                className="rounded-[8px] bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:brightness-95 sm:shrink-0"
-              >
-                Subscribe
-              </button>
-            </form>
+            <FooterSubscribeClient />
 
             <p className="mt-2 text-[12px] text-slate-500">
               By subscribing, you agree to our{" "}
-              <Link
-                href="/privacy"
-                className="underline underline-offset-2 hover:text-[var(--primary)]"
-              >
-                Privacy Policy
-              </Link>
-              .
+              {/* client island renders an interactive modal trigger */}
+              <FooterPrivacyInlineClient />.
             </p>
           </div>
         </div>
@@ -226,17 +205,9 @@ export default function Footer() {
           <p className="text-center md:text-left">
             © {new Date().getFullYear()} Property Pear. All rights reserved.
           </p>
-          <div className="flex items-center gap-4">
-            <Link href="/terms" className="hover:text-[var(--primary)]">
-              Terms
-            </Link>
-            <Link href="/privacy" className="hover:text-[var(--primary)]">
-              Privacy
-            </Link>
-            <Link href="/sitemap" className="hover:text-[var(--primary)]">
-              Sitemap
-            </Link>
-          </div>
+
+          {/* Terms / Privacy modal triggers (no new pages) */}
+          <FooterLegalClient />
         </div>
       </div>
     </footer>

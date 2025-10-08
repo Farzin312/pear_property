@@ -1,17 +1,14 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 
-// Tiny class joiner (no external deps)
 function cx(...parts: Array<string | undefined | null | false>) {
   return parts.filter(Boolean).join(" ");
 }
 
-// Context for open state
-const DialogContext = React.createContext<{
-  open: boolean;
-  setOpen: (open: boolean) => void;
-} | null>(null);
+type Ctx = { open: boolean; setOpen: (v: boolean) => void };
+const DialogContext = React.createContext<Ctx | null>(null);
 
 export function Dialog({
   open,
@@ -24,21 +21,38 @@ export function Dialog({
 }) {
   const [internalOpen, setInternalOpen] = React.useState(false);
   const isControlled = open !== undefined;
-  const actualOpen = isControlled ? open : internalOpen;
+  const actualOpen = isControlled ? !!open : internalOpen;
 
-  const setOpen = (val: boolean) => {
-    if (!isControlled) setInternalOpen(val);
-    onOpenChange?.(val);
+  const setOpen = (v: boolean) => {
+    if (!isControlled) setInternalOpen(v);
+    onOpenChange?.(v);
   };
 
-  // Close on Escape
+  // Lock body scroll while open
+  React.useEffect(() => {
+    if (!actualOpen) return;
+    const { overflow, paddingRight } = document.body.style;
+    const scrollBarW = window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.overflow = "hidden";
+    if (scrollBarW > 0) document.body.style.paddingRight = `${scrollBarW}px`;
+    return () => {
+      document.body.style.overflow = overflow;
+      document.body.style.paddingRight = paddingRight;
+    };
+  }, [actualOpen]);
+
+  // ESC to close
   React.useEffect(() => {
     if (!actualOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        setOpen(false);
+      }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () =>
+      window.removeEventListener("keydown", onKey, { capture: true });
   }, [actualOpen]);
 
   return (
@@ -48,137 +62,75 @@ export function Dialog({
   );
 }
 
-export function DialogTrigger({
-  asChild,
-  children,
-}: {
-  asChild?: boolean;
-  children: React.ReactElement<{ onClick?: React.MouseEventHandler }>;
-}) {
-  const ctx = React.useContext(DialogContext);
-  if (!ctx) throw new Error("DialogTrigger must be used inside Dialog");
-
-  const handleClick: React.MouseEventHandler = (e) => {
-    // preserve child's own onClick if present
-    if (
-      React.isValidElement(children) &&
-      typeof children.props?.onClick === "function"
-    ) {
-      children.props.onClick(e);
-    }
-    if (!e.defaultPrevented) {
-      ctx.setOpen(true);
-    }
-  };
-
-  return asChild ? (
-    React.cloneElement(children, {
-      onClick: handleClick,
-    } as React.Attributes & { onClick?: React.MouseEventHandler })
-  ) : (
-    <button type="button" onClick={handleClick}>
-      {children}
-    </button>
-  );
+function Portal({ children }: { children: React.ReactNode }) {
+  const [node, setNode] = React.useState<HTMLElement | null>(null);
+  React.useEffect(() => setNode(document.body), []);
+  return node ? createPortal(children, node) : null;
 }
 
 export function DialogContent({
-  children,
   className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
   const ctx = React.useContext(DialogContext);
-  if (!ctx) throw new Error("DialogContent must be used inside Dialog");
-
-  const panelRef = React.useRef<HTMLDivElement | null>(null);
-
-  // Focus the panel when opened
-  React.useEffect(() => {
-    if (ctx.open) panelRef.current?.focus();
-  }, [ctx.open]);
-
-  // 🔒 Fallback: close if user clicks anywhere outside the panel
-  React.useEffect(() => {
-    if (!ctx.open) return;
-
-    const onPointerDown = (e: PointerEvent) => {
-      const panel = panelRef.current;
-      if (!panel) return;
-      const target = e.target as Node | null;
-      if (target && !panel.contains(target)) {
-        ctx.setOpen(false);
-      }
-    };
-
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [ctx.open, ctx.setOpen]);
-
-  if (!ctx.open) return null;
-
-  const onOverlayClick = () => ctx.setOpen(false);
+  if (!ctx?.open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-40 flex items-center justify-center backdrop-blur-sm"
-      onClick={onOverlayClick}
-    >
+    <Portal>
+      {/* extremely high z-index so it beats any stacking context */}
       <div
-        role="dialog"
         aria-modal="true"
-        tabIndex={-1}
-        ref={panelRef}
-        className={cx(
-          "relative z-50 max-h-[90vh] w-[min(92vw,520px)] overflow-y-auto rounded-2xl bg-white shadow-2xl focus:outline-none",
-          className
-        )}
-        onClick={(e) => e.stopPropagation()}
-        {...props}
+        role="dialog"
+        className="fixed inset-0 z-[99999] flex items-center justify-center"
       >
-        {children}
+        {/* Overlay */}
+        <div
+          className="absolute inset-0 bg-black/40 backdrop-blur-[1px]"
+          aria-hidden="true"
+          onMouseDown={() => ctx.setOpen(false)}
+          onClick={() => ctx.setOpen(false)}
+        />
+        {/* Content */}
+        <div
+          className={cx(
+            "relative z-[100000] pointer-events-auto",
+            "max-h-[90vh] w-full overflow-y-auto",
+            className
+          )}
+          tabIndex={-1}
+          onWheel={(e) => e.stopPropagation()}
+          onTouchMove={(e) => e.stopPropagation()}
+          onMouseDown={(e) => e.stopPropagation()}
+        >
+          {children}
+        </div>
       </div>
-    </div>
+    </Portal>
   );
 }
 
-export function DialogHeader({
-  children,
+export function DialogContentStable({
   className,
+  children,
 }: {
-  children: React.ReactNode;
   className?: string;
+  children: React.ReactNode;
 }) {
   return (
-    <div className={cx("mb-3 border-b border-[#0F172A1A] pb-3", className)}>
+    <DialogContent
+      className={cx(
+        "rounded-[24px] border border-slate-200 bg-white shadow-2xl",
+        "max-h-[88vh] overflow-y-auto overscroll-contain",
+        "pointer-events-auto",
+        className
+      )}
+    >
       {children}
-    </div>
+    </DialogContent>
   );
 }
 
-export function DialogTitle({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <h2 className={cx("text-lg font-semibold text-[#0F172A]", className)}>
-      {children}
-    </h2>
-  );
-}
-
-export function DialogDescription({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <p className={cx("mt-1 text-sm text-[#0F172A]/65", className)}>
-      {children}
-    </p>
-  );
-}
+export const DialogFormSurface = DialogContentStable;

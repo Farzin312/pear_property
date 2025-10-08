@@ -5,31 +5,31 @@ import Image from "next/image";
 export function ImageMosaic() {
   const photos = [
     {
-      src: "/about/keys.jpg",
+      src: "/images/about/keys.jpg",
       alt: "Happy couple receiving house keys",
       rotate: "-rotate-2",
       pos: "50% 40%",
     },
     {
-      src: "/about/closing.jpg",
+      src: "/images/about/closing.jpg",
       alt: "Handshake at closing table",
       rotate: "rotate-1",
       pos: "50% 50%",
     },
     {
-      src: "/about/exterior.jpg",
+      src: "/images/about/exterior.jpg",
       alt: "Townhouse exterior at sunset",
       rotate: "-rotate-1",
       pos: "50% 50%",
     },
     {
-      src: "/about/kitchen.jpg",
+      src: "/images/about/kitchen.jpg",
       alt: "Modern kitchen with island",
       rotate: "rotate-2",
       pos: "50% 50%",
     },
     {
-      src: "/about/patio.jpg",
+      src: "/images/about/patio.jpg",
       alt: "Cozy patio with string lights",
       rotate: "-rotate-1",
       pos: "50% 60%",
@@ -37,7 +37,13 @@ export function ImageMosaic() {
   ];
 
   return (
-    <div className="relative -mx-1 grid grid-cols-3 gap-3 sm:mx-0 sm:gap-4">
+    <div
+      className="
+        relative -mx-1
+        grid grid-cols-2 gap-3
+        sm:grid-cols-3 sm:gap-4 sm:mx-0
+      "
+    >
       {photos.map((p, i) => (
         <div
           key={i}
@@ -54,13 +60,18 @@ export function ImageMosaic() {
                 "radial-gradient(70% 60% at 20% 0%, rgba(115,152,29,0.10), transparent 60%), radial-gradient(50% 45% at 100% 100%, rgba(217,121,19,0.10), transparent 60%)",
             }}
           />
-          <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-10">
+          <div
+            className="
+              relative overflow-hidden rounded-2xl border border-slate-200 bg-white
+              p-4 sm:p-6 md:p-8 lg:p-10
+            "
+          >
             <Image
               src={p.src}
               alt={p.alt}
               width={800}
               height={400}
-              sizes="(max-width: 800px) 100vw, 520px"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 520px"
               className="h-full w-full object-cover"
               style={{ objectPosition: p.pos }}
               priority={i < 2}

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { z } from "zod";
-
 import { Section } from "@/components/reusable/Section";
 import ResultsGrid from "@/components/properties/ResultsGrid";
 import Pagination from "@/components/properties/Pagination";
@@ -8,16 +7,18 @@ import FiltersClient from "@/components/properties/FiltersClient";
 import { createClient as createSupabaseServerClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/auth/viewer";
 import type { PublicProperty } from "@/components/reusable/PropertyCard";
+import { getLatestProperties } from "@/app/data/properties";
+import { buildPropertiesQuery } from "@/lib/db/property-search";
 
 // ── SEO ────────────────────────────────────
 export const metadata: Metadata = {
-  title: "Browse Properties | Pear Property",
+  title: "Browse Properties | Property Pear",
   description:
     "Discover New York properties across all five boroughs. Filter by price, beds, baths, and neighborhoods, then click through for full details.",
   alternates: { canonical: "/properties" },
 };
 
-// ── Helpers: preprocess numbers (handle "" safely) ─────────────
+// ── Helpers: preprocess numbers ────────────
 const intOptional = (min = 0, max?: number) =>
   z.preprocess(
     (v) => (v === "" || v === null || v === undefined ? undefined : Number(v)),
@@ -51,7 +52,7 @@ const FiltersSchema = z
     baths: intOptional(0, 12),
     sort: z.preprocess(
       (v) => (v === "" ? undefined : v),
-      z.enum(["trending", "price_low", "price_high"]).optional()
+      z.enum(["trending", "price_low", "price_high", "latest"]).optional()
     ),
     page: intOptional(1),
     per_page: intOptional(1, 24),
@@ -90,8 +91,17 @@ function nextUrl(
   return q ? `/properties?${q}` : "/properties";
 }
 
+/** Resolve a Supabase Storage public URL from either a full URL or a bare object path */
+function toPublicUrl(pathOrUrl: string): string {
+  if (!pathOrUrl) return "";
+  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, "");
+  return base
+    ? `${base}/storage/v1/object/public/${pathOrUrl.replace(/^\/+/, "")}`
+    : pathOrUrl;
+}
+
 export default async function PropertiesPage({ searchParams }: PageProps) {
-  // 🔑 Next.js 15+ hands this in as a Promise — await it first
   const rawSearchParams = await searchParams;
 
   const parsed = FiltersSchema.safeParse(rawSearchParams);
@@ -115,79 +125,8 @@ export default async function PropertiesPage({ searchParams }: PageProps) {
   const viewer = await getViewer();
   const canSeeDetails = viewer.isLoggedIn && viewer.buyerActive;
 
-  // Base query (properties_public is still the safe source)
-  let query = supabase
-    .from("properties_public")
-    .select(
-      "property_id, property_url_key, headline, marketing_summary, price_usd, city, state_region, bedrooms, bathrooms, interior_sqft, favorite_count",
-      { count: "exact" }
-    );
-
-  // Filters
-  if (q) {
-    const term = q.replace(/%/g, "").replace(/,/g, " ");
-    query = query.or(
-      `headline.ilike.%${term}%,city.ilike.%${term}%,marketing_summary.ilike.%${term}%`
-    );
-  }
-  if (city) query = query.ilike("city", `%${city}%`);
-  if (state) query = query.ilike("state_region", `%${state}%`);
-  if (neighborhood)
-    query = query.ilike("marketing_summary", `%${neighborhood}%`); // heuristic until neighborhoods are first-class
-  if (typeof min_price === "number") query = query.gte("price_usd", min_price);
-  if (typeof max_price === "number") query = query.lte("price_usd", max_price);
-  if (typeof beds === "number" && canSeeDetails)
-    query = query.gte("bedrooms", beds);
-  if (typeof baths === "number" && canSeeDetails)
-    query = query.gte("bathrooms", baths);
-
-  // Sort
-  if (sort === "price_low") {
-    query = query.order("price_usd", { ascending: true, nullsFirst: true });
-  } else if (sort === "price_high") {
-    query = query.order("price_usd", { ascending: false, nullsFirst: false });
-  } else {
-    query = query
-      .order("favorite_count", { ascending: false, nullsFirst: true })
-      .order("price_usd", { ascending: true, nullsFirst: true });
-  }
-
-  // Page
-  const from = (page - 1) * per_page;
-  const to = from + per_page - 1;
-  query = query.range(from, to);
-
-  const { data, count, error } = await query;
-  if (error) console.error("[properties] supabase error:", error);
-
-  const items = (data || []) as PublicProperty[];
-  const total = count ?? 0;
-
-  // First image per property
-  let itemsWithImages: PublicProperty[] = items;
-  if (items.length > 0) {
-    const ids = items.map((p) => p.property_id);
-    const { data: imgs, error: imgErr } = await supabase
-      .from("property_images")
-      .select("property_id,image_url,sort_order")
-      .in("property_id", ids)
-      .order("sort_order", { ascending: true });
-
-    if (!imgErr) {
-      const firstByProperty = new Map<string, string>();
-      for (const row of imgs ?? []) {
-        if (!firstByProperty.has(row.property_id) && row.image_url) {
-          firstByProperty.set(row.property_id, row.image_url);
-        }
-      }
-      itemsWithImages = items.map((p) => ({
-        ...p,
-        hero_image_url: firstByProperty.get(p.property_id) ?? null,
-      }));
-    }
-  }
-
-  const hasFilters =
+  // Determine if we should use cached landing query
+  const hasFiltersExplicit =
     !!q ||
     !!city ||
     !!state ||
@@ -197,7 +136,85 @@ export default async function PropertiesPage({ searchParams }: PageProps) {
     typeof beds === "number" ||
     typeof baths === "number";
 
-  const title = hasFilters ? "Search results" : "Browse properties";
+  const isLandingState =
+    !hasFiltersExplicit &&
+    (sort === "latest" || !sort || sort === "trending") &&
+    (page ?? 1) === 1 &&
+    (per_page ?? 12) === 12;
+
+  let itemsWithImages: PublicProperty[] = [];
+  let total = 0;
+
+  if (isLandingState) {
+    const { items, total: t } = await getLatestProperties();
+    itemsWithImages = items;
+    total = t;
+  } else {
+    // Build base select
+    const base = supabase
+      .from("properties_public")
+      .select(
+        "property_id, property_url_key, headline, marketing_summary, price_usd, city, state_region, bedrooms, bathrooms, interior_sqft, favorite_count, full_address, full_address_norm, created_at",
+        { count: "exact" }
+      );
+
+    // Apply the exact same search/filters/sort/paging via the reusable helper
+    const query = buildPropertiesQuery(
+      base,
+      {
+        q,
+        city,
+        state,
+        neighborhood,
+        min_price,
+        max_price,
+        beds,
+        baths,
+        sort,
+        page,
+        per_page,
+      },
+      { canSeeDetails }
+    );
+
+    const { data, count, error } = await query;
+    if (error) console.error("[properties] supabase error:", error);
+
+    const items = (data || []) as (PublicProperty & {
+      created_at?: string | null;
+    })[];
+    total = count ?? 0;
+
+    // Attach first image URL
+    itemsWithImages = items;
+    if (items.length > 0) {
+      const ids = items.map((p) => p.property_id);
+      const { data: imgs, error: imgErr } = await supabase
+        .from("property_images")
+        .select("property_id,image_url,sort_order")
+        .in("property_id", ids)
+        .order("sort_order", { ascending: true });
+
+      if (!imgErr && imgs) {
+        const firstByProperty = new Map<string, string>();
+        for (const row of imgs) {
+          if (!firstByProperty.has(row.property_id) && row.image_url) {
+            firstByProperty.set(row.property_id, toPublicUrl(row.image_url));
+          }
+        }
+        itemsWithImages = items.map((p) => ({
+          ...p,
+          hero_image_url: firstByProperty.get(p.property_id) ?? null,
+        }));
+      }
+    }
+  }
+
+  const title = hasFiltersExplicit ? "Search results" : "Browse properties";
+
+  const currentPage = filters.page ?? 1;
+  const perPage = filters.per_page ?? 12;
+  const from = (currentPage - 1) * perPage;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -206,7 +223,7 @@ export default async function PropertiesPage({ searchParams }: PageProps) {
       "@type": "ListItem",
       position: from + idx + 1,
       url: `${
-        process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com"
+        process.env.NEXT_PUBLIC_URL ?? "https://pear-property.vercel.app/"
       }/properties/${p.property_url_key}`,
       name: p.headline,
     })),
@@ -215,11 +232,11 @@ export default async function PropertiesPage({ searchParams }: PageProps) {
 
   return (
     <Section
-      id="properties"
+      id="Properties"
       align="center"
       title={title}
       subtitle={
-        hasFilters
+        hasFiltersExplicit
           ? `${total.toLocaleString()} match${
               total === 1 ? "" : "es"
             } — refine filters below`
@@ -239,9 +256,14 @@ export default async function PropertiesPage({ searchParams }: PageProps) {
         }}
       />
 
-      <FiltersClient initial={filters} disableBedsBaths={!canSeeDetails} />
+      {/* 🔒 Lock ALL filters (except Search) for non-buyers */}
+      <FiltersClient initial={filters} locked={!canSeeDetails} />
 
-      <ResultsGrid items={itemsWithImages} obfuscate={!canSeeDetails} />
+      <ResultsGrid
+        items={itemsWithImages}
+        obfuscate={!canSeeDetails}
+        canSeeDetails={canSeeDetails}
+      />
 
       {itemsWithImages.length === 0 && (
         <div className="mx-auto mt-8 max-w-xl rounded-2xl border border-[#0F172A14] bg-white p-6 text-center text-[#0F172A]/70">
@@ -249,11 +271,11 @@ export default async function PropertiesPage({ searchParams }: PageProps) {
         </div>
       )}
 
-      {total > per_page && (
+      {total > perPage && (
         <Pagination
           total={total}
-          page={page}
-          perPage={per_page}
+          page={currentPage}
+          perPage={perPage}
           searchParams={rawSearchParams}
           makeUrl={nextUrl}
         />

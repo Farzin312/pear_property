@@ -34,6 +34,7 @@ export default function Pagination({
         href={prevUrl}
         aria-disabled={page <= 1}
         className={page <= 1 ? "pointer-events-none opacity-50" : ""}
+        prefetch
       >
         <Button
           variant="accent"
@@ -49,6 +50,7 @@ export default function Pagination({
         href={nextUrl}
         aria-disabled={page >= last}
         className={page >= last ? "pointer-events-none opacity-50" : ""}
+        prefetch
       >
         <Button
           variant="primary"

@@ -7,6 +7,12 @@ import TypingDots from "../components/reusable/TypingDots";
 import MessageRow from "../components/reusable/MessageRow";
 import { createClient } from "@supabase/supabase-js";
 
+declare global {
+  interface Window {
+    Chatbot?: { open?: () => void };
+  }
+}
+
 type Doc = { id: string; text: string; embedding: number[] };
 
 interface HNSWType {
@@ -43,6 +49,22 @@ export default function ChatWidget() {
     index: HNSWType;
     docsMap: Map<string, string>;
   } | null>(null);
+
+  /* 0) Allow external open (ChatOpenButton / other scripts) */
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+
+    // Event-based open (what ChatOpenButton dispatches)
+    window.addEventListener("open-chatbot", onOpen as EventListener);
+
+    // Imperative API (so anything can call window.Chatbot.open())
+    window.Chatbot = { ...(window.Chatbot ?? {}), open: onOpen };
+
+    return () => {
+      window.removeEventListener("open-chatbot", onOpen as EventListener);
+      if (window.Chatbot) delete window.Chatbot.open;
+    };
+  }, []);
 
   /* 1) Load embeddings index (non-blocking) */
   useEffect(() => {

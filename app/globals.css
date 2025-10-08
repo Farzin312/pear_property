@@ -1,12 +1,19 @@
+/* globals.css */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Existing: chat breathe */
-@keyframes pulse-scale { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
-.chat-breathe,.animate-pulse-scale{ animation:pulse-scale 1.5s ease-in-out infinite }
+/* ── Brand defaults (safe fallbacks) ─────────────────────────────────── */
+:root {
+  --primary: #73981D;
+  --accent:  #D97913;
+}
 
-/* ── Page Assemble (site-wide on refresh) ─────────────────────────────── */
+/* Existing: chat breathe */
+@keyframes pulse-scale { 0%,100%{transform:scale(1.2)} 50%{transform:scale(1.05)} }
+.chat-breathe,.animate-pulse-scale{ animation:pulse-scale 2s ease-in-out infinite }
+
+/* ── Page Assemble (site-wide on refresh) ────────────────────────────── */
 @media (prefers-reduced-motion:no-preference){
   @keyframes assemble-in{
     from{opacity:0; transform:translateY(10px) scale(.995); filter:saturate(.9)}
@@ -24,65 +31,113 @@
     background-size:200% 100%; animation:border-glide 7s linear infinite; opacity:.75; pointer-events:none;
   }
 
-  /* ── Hero-only animations (separate from assemble) ─────────────────── */
-  @keyframes hero-float{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
-  @keyframes hero-glow { 0%,100%{opacity:.35;filter:blur(32px)} 50%{opacity:.55;filter:blur(40px)} }
+  /* Hero-only animations */
   @keyframes hero-wipe {
     from{clip-path:inset(0 100% 0 0); opacity:.6; transform:scale(1.01)}
     to  {clip-path:inset(0 0 0 0);    opacity:1;  transform:scale(1)}
   }
-
-  /* Individual utility classes (kept for reuse if needed) */
-  .animate-hero-float{ animation:hero-float 4.8s ease-in-out infinite }
-  .animate-hero-glow { animation:hero-glow 5.5s ease-in-out infinite }
+  .hero-glow-static { opacity:.4; filter:blur(36px); }
   .animate-hero-wipe { animation:hero-wipe .8s cubic-bezier(.2,.6,.2,1) both }
 
-  /* 👉 Composed right-side animation so nothing overrides anything */
   .hero-right-anim{
-    /* name duration timing delay iteration direction fill play-state */
     animation:
       hero-enter-right .9s cubic-bezier(.2,.6,.2,1) 0s 1 normal both,
-      hero-wipe        .8s cubic-bezier(.2,.6,.2,1) .05s 1 normal both,
-      hero-float       4.8s ease-in-out             1s   infinite;
+      hero-wipe        .8s cubic-bezier(.2,.6,.2,1) .05s 1 normal both;
   }
 }
 
-/* ── Hero Entrance (refresh only) ─────────────────────────────── */
+/* ── Hero Entrance (refresh only) ────────────────────────────────────── */
 @media (prefers-reduced-motion:no-preference){
-  @keyframes hero-enter-left {
-    from { opacity: 0; transform: translateX(-30px); }
-    to   { opacity: 1; transform: translateX(0); }
-  }
-
-  @keyframes hero-enter-right {
-    from { opacity: 0; transform: translateX(30px); }
-    to   { opacity: 1; transform: translateX(0); }
-  }
-
-  .hero-enter-left {
-    opacity: 0;
-    animation: hero-enter-left .9s cubic-bezier(.2,.6,.2,1) both;
-  }
+  @keyframes hero-enter-left { from { opacity:0; transform: translateX(-30px) } to { opacity:1; transform: translateX(0) } }
+  @keyframes hero-enter-right{ from { opacity:0; transform: translateX(30px) }  to { opacity:1; transform: translateX(0) } }
+  .hero-enter-left { opacity:0; animation: hero-enter-left .9s cubic-bezier(.2,.6,.2,1) both; }
 }
 
-/* Subtle link underline for nav/footer */
+/* Subtle link underline */
 .link-underline{
   background:linear-gradient(currentColor,currentColor) left bottom/0 1px no-repeat;
   transition:background-size .25s ease
 }
 .link-underline:hover{ background-size:100% 1px }
 
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes pp-fade-up {
-    from { opacity: 0; transform: translateY(14px) scale(.98); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  .reveal-up {
-    animation: pp-fade-up .7s cubic-bezier(.22,.8,.25,1) both;
-    will-change: transform, opacity;
-  }
-  /* Stagger helpers */
-  .reveal-up [data-stagger="1"] { animation-delay: .06s; }
-  .reveal-up [data-stagger="2"] { animation-delay: .12s; }
-  .reveal-up [data-stagger="3"] { animation-delay: .18s; }
+/* Reveal-up */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes pp-fade-up{ from{opacity:0; transform:translateY(14px) scale(.98)} to{opacity:1; transform:translateY(0) scale(1)} }
+  .reveal-up{ animation:pp-fade-up .7s cubic-bezier(.22,.8,.25,1) both; will-change:transform,opacity }
+  .reveal-up [data-stagger="1"]{ animation-delay:.06s }
+  .reveal-up [data-stagger="2"]{ animation-delay:.12s }
+  .reveal-up [data-stagger="3"]{ animation-delay:.18s }
+}
+
+/* ── Mobile Menu (fullscreen overlay version) ────────────────────────── */
+
+/* Hide hamburger when menu is open */
+html:has(.mobile-menu-overlay) [data-mobile-trigger]{ display: none !important; }
+
+/* Fullscreen overlay container */
+.mobile-menu-overlay{
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  background: #fff; /* base surface color behind gradient */
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none; /* iOS rubber-band */
+}
+
+/* Menu surface: gradient + subtle grid */
+.mobile-menu-surface{
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+  padding-top: max(0px, env(safe-area-inset-top));
+  padding-bottom: max(0px, env(safe-area-inset-bottom));
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--primary, #73981D) 10%, #ffffff) 0%,
+      color-mix(in srgb, var(--accent,  #D97913) 10%, #ffffff) 100%
+    );
+}
+.mobile-menu-surface::before,
+.mobile-menu-surface::after{
+  content:"";
+  position:absolute; inset:0; pointer-events:none;
+}
+.mobile-menu-surface::before{
+  background:
+    radial-gradient(60% 40% at 0% 0%,   color-mix(in srgb, var(--primary, #73981D) 18%, transparent) 0%, transparent 70%),
+    radial-gradient(60% 40% at 100% 100%,color-mix(in srgb, var(--accent,  #D97913) 16%, transparent) 0%, transparent 70%);
+  filter: blur(18px);
+  opacity:.32; z-index:0;
+}
+.mobile-menu-surface::after{
+  background-image:
+    linear-gradient(rgba(16,24,40,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16,24,40,.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mix-blend-mode: multiply;
+  opacity:.42; z-index:0;
+}
+
+/* Ensure content sits above decorative layers */
+.mobile-menu-surface > *{ position:relative; z-index:1 }
+
+/* Slide-in / slide-out animation hooks */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes pp-menu-slide-in   { from{ transform:translateX(-100%) } to{ transform:translateX(0) } }
+  @keyframes pp-menu-slide-out  { from{ transform:translateX(0) }     to{ transform:translateX(-100%) } }
+  .mobile-menu-anim[data-state="open"]   { animation: pp-menu-slide-in  .9s  cubic-bezier(.22,.8,.25,1) both; }
+  .mobile-menu-anim[data-state="closing"]{ animation: pp-menu-slide-out .75s cubic-bezier(.4,0,.2,1)  both; }
+}
+
+.leaflet-container,
+.leaflet-pane,
+.leaflet-top,
+.leaflet-bottom {
+  z-index: 0 !important;
 }

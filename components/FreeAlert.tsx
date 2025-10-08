@@ -1,18 +1,11 @@
 "use client";
 
 import * as React from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/reusable/Dialog";
+import { Button } from "@/components/reusable/Button";
 import { Label } from "@/components/reusable/Label";
 import { Input } from "@/components/reusable/Input";
-import { Button } from "@/components/reusable/Button";
-import { CheckCircle2, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
+import Modal from "@/components/reusable/Modal";
 
 type FreeAlertProps = {
   /** Anything that should open the modal (usually a Button) */
@@ -22,134 +15,149 @@ type FreeAlertProps = {
   }>;
 };
 
+/**
+ * FreeAlert — centered, scroll-sticky modal (no blur/grey),
+ * then shows the *exact* "Coming Soon!" notification used in the footer.
+ *
+ * Notes:
+ * - Uses the shared <Modal /> you used in FooterSubscribeClient, with backdrop="none"
+ * - The modal is fixed-centered and remains centered while scrolling
+ * - After submit, we show the identical "Coming Soon!" modal as the footer
+ */
 export default function FreeAlert({ trigger }: FreeAlertProps) {
-  const [open, setOpen] = React.useState(false);
+  const [openForm, setOpenForm] = React.useState(false);
+  const [openComingSoon, setOpenComingSoon] = React.useState(false);
   const [email, setEmail] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
-  const [done, setDone] = React.useState(false);
 
-  // Reset state when modal closes
+  // Reset form state when the form modal closes
   React.useEffect(() => {
-    if (!open) {
-      setTimeout(() => {
+    if (!openForm) {
+      const t = setTimeout(() => {
         setEmail("");
-        setDone(false);
         setSubmitting(false);
-      }, 150);
+      }, 120);
+      return () => clearTimeout(t);
     }
-  }, [open]);
+  }, [openForm]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!email) return;
-    setSubmitting(true);
 
+    setSubmitting(true);
     try {
-      // TODO: wire up your API route
-      // await fetch("/api/alerts", { method: "POST", headers: {"content-type":"application/json"}, body: JSON.stringify({ email }) });
-      await new Promise((r) => setTimeout(r, 600));
-      setDone(true);
+      // Placeholder for future wiring:
+      // await fetch("/api/alerts", { method: "POST", headers: { "content-type":"application/json" }, body: JSON.stringify({ email }) });
+      await new Promise((r) => setTimeout(r, 500));
+      // Close the form modal and open the "Coming Soon!" notice (same as footer)
+      setOpenForm(false);
+      setOpenComingSoon(true);
     } finally {
       setSubmitting(false);
     }
   }
 
-  // Compose any existing onClick from the passed trigger and ensure it's not a form-submit button
+  // Ensure trigger never submits a surrounding form by default
   const triggerWithHandlers = React.cloneElement(trigger, {
     type: trigger.props?.type ?? "button",
     onClick: (e: React.MouseEvent) => {
-      if (typeof trigger.props?.onClick === "function")
+      if (typeof trigger.props?.onClick === "function") {
         trigger.props.onClick(e);
-      if (!e.defaultPrevented) setOpen(true);
+      }
+      if (!e.defaultPrevented) setOpenForm(true);
     },
   } as React.DetailedHTMLProps<React.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {
-          triggerWithHandlers as React.ReactElement<{
-            onClick?: React.MouseEventHandler<Element>;
-          }>
-        }
-      </DialogTrigger>
+    <>
+      {triggerWithHandlers}
 
-      {/* Mobile-first sizing: tight on phones, 520px cap on larger screens */}
-      <DialogContent className="w-[min(94vw,520px)] rounded-2xl border border-[#0F172A1A] bg-white/95 p-0 shadow-2xl backdrop-blur-sm">
-        <DialogHeader className="px-5 pt-5 sm:px-6 sm:pt-6">
-          <DialogTitle className="text-lg sm:text-xl text-[#0F172A]">
-            Get free NYC listing alerts
-          </DialogTitle>
-          <DialogDescription className="text-[12px] sm:text-[13px] text-[#0F172A]/65">
-            Quick email updates. Unsubscribe anytime.
-          </DialogDescription>
-        </DialogHeader>
-
-        <form onSubmit={onSubmit} className="px-5 pb-5 sm:px-6 sm:pb-6">
-          {!done ? (
-            <>
-              <div className="mt-4 space-y-2">
-                <Label htmlFor="email" className="text-[#0F172A]">
-                  Email address
-                </Label>
-                <div className="relative">
-                  <Mail
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#0F172A]/35"
-                    aria-hidden
-                  />
-                  <Input
-                    id="email"
-                    type="email"
-                    required
-                    autoFocus
-                    inputMode="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="pl-10 h-11 rounded-xl border-[#0F172A1A] focus-visible:ring-0 focus-visible:border-[#73981D]"
-                    aria-describedby="email-help"
-                  />
-                </div>
-                <p id="email-help" className="text-[12px] text-[#0F172A]/55">
-                  We’ll only email you when there’s something worth seeing.
-                </p>
-              </div>
-
-              {/* Mobile responsive actions: stack on small screens, align on larger */}
-              <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[12px] text-[#0F172A]/55">
-                  No spam. Only relevant updates.
-                </p>
-                <Button
-                  type="submit"
-                  variant="accent"
-                  size="lg"
-                  disabled={submitting}
-                  className="w-full sm:w-auto min-w-36"
-                  aria-label="Subscribe to free listing alerts"
-                >
-                  {submitting ? "Subscribing..." : "Subscribe"}
-                </Button>
-              </div>
-            </>
-          ) : (
-            <div className="mt-4 flex items-start gap-3 rounded-xl bg-[#F3F8E7] p-4">
-              <CheckCircle2
-                className="mt-0.5 h-5 w-5 text-[#73981D]"
+      {/* 1) Email capture modal (centered; no blur/grey; remains centered on scroll) */}
+      <Modal
+        open={openForm}
+        onOpenChange={setOpenForm}
+        title="Get free NYC listing alerts"
+        description="Quick email updates. Unsubscribe anytime."
+        layout="compact"
+        action={undefined}
+        showDismiss={true}
+        backdrop="none" // ⬅️ no page darkening/blur
+      >
+        <form onSubmit={onSubmit} className="mt-2 space-y-3">
+          <div>
+            <Label htmlFor="free-alert-email" className="text-[#0F172A]">
+              Email address
+            </Label>
+            <div className="relative mt-1.5">
+              <Mail
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F172A]/35"
                 aria-hidden
               />
-              <div>
-                <p className="text-sm font-medium text-[#0F172A]">
-                  You’re on the list!
-                </p>
-                <p className="text-[12px] text-[#0F172A]/65">
-                  We’ll notify you when new opportunities match.
-                </p>
-              </div>
+              <Input
+                id="free-alert-email"
+                type="email"
+                required
+                inputMode="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="h-11 rounded-xl border-[#0F172A1A] pl-10 focus-visible:border-[#73981D] focus-visible:ring-0"
+                aria-describedby="free-alert-help"
+                autoFocus
+              />
             </div>
-          )}
+            <p
+              id="free-alert-help"
+              className="mt-1 text-[12px] text-[#0F172A]/55"
+            >
+              We’ll only email you when there’s something worth seeing.
+            </p>
+          </div>
+
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[12px] text-[#0F172A]/55">
+              No spam. Only relevant updates.
+            </p>
+            <Button
+              type="submit"
+              variant="accent"
+              size="lg"
+              disabled={submitting}
+              className="min-w-36 w-full sm:w-auto"
+              aria-label="Subscribe to free listing alerts"
+            >
+              {submitting ? "Subscribing..." : "Subscribe"}
+            </Button>
+          </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      </Modal>
+
+      {/* 2) Identical “Coming Soon!” notice used in footer */}
+      <Modal
+        open={openComingSoon}
+        onOpenChange={setOpenComingSoon}
+        title="Coming Soon!"
+        description="Email updates are almost ready."
+        layout="compact"
+        action={{
+          label: "Close",
+          onClick: () => setOpenComingSoon(false),
+          variant: "primary",
+        }}
+        showDismiss={false}
+        backdrop="none" // ⬅️ match footer: no page darkening/blur
+      >
+        Thanks for your excitement! We’re putting the final touches on
+        newsletters. In the meantime, you can{" "}
+        <a
+          href="/contact"
+          className="underline underline-offset-2 hover:text-[var(--ink)]"
+        >
+          contact us
+        </a>{" "}
+        for early access.
+      </Modal>
+    </>
   );
 }

@@ -9,10 +9,8 @@ type DecoratedImageProps = {
   priority?: boolean;
   variant?: "pear" | "sunset" | "teal" | "plum";
   objectPosition?: string;
-  /** Extra classes passed to the IMAGE element (e.g., aspect ratio) */
-  className?: string;
+  className?: string; // applied to <Image>
   meta?: React.ReactNode;
-  /** "attached" shows a bottom section; "overlay" keeps badge-on-photo (not used here) */
   metaPlacement?: "attached" | "overlay";
   tape?: boolean;
 };
@@ -21,10 +19,10 @@ const VARIANTS: Record<
   NonNullable<DecoratedImageProps["variant"]>,
   { from: string; to: string; ring: string }
 > = {
-  pear: { from: "#F4FAE9", to: "#FFFFFF", ring: "rgba(115,152,29,0.18)" },
-  sunset: { from: "#FFF3E8", to: "#FFFFFF", ring: "rgba(217,121,19,0.18)" },
-  teal: { from: "#E8FBFF", to: "#FFFFFF", ring: "rgba(0,150,170,0.18)" },
-  plum: { from: "#F7EDFF", to: "#FFFFFF", ring: "rgba(128,70,175,0.18)" },
+  pear: { from: "#F4FAE9", to: "#FFFFFF", ring: "rgba(115,152,29,0.16)" }, // slightly softer
+  sunset: { from: "#FFF3E8", to: "#FFFFFF", ring: "rgba(217,121,19,0.16)" },
+  teal: { from: "#E8FBFF", to: "#FFFFFF", ring: "rgba(0,150,170,0.16)" },
+  plum: { from: "#F7EDFF", to: "#FFFFFF", ring: "rgba(128,70,175,0.16)" },
 };
 
 export default function DecoratedImage({
@@ -44,7 +42,8 @@ export default function DecoratedImage({
     <div
       className={clsx(
         "group relative rounded-[26px] p-3 sm:p-3.5",
-        "shadow-[0_10px_30px_rgba(0,0,0,0.08)]"
+        "shadow-[0_10px_30px_rgba(0,0,0,0.08)]",
+        "transition-transform duration-300 will-change-transform hover:-translate-y-0.5" // gentle lift
       )}
       style={
         {
@@ -71,7 +70,7 @@ export default function DecoratedImage({
         style={{
           boxShadow: `
             0 0 0 1px rgba(15,23,42,0.06),
-            0 16px 36px rgba(15,23,42,0.16),
+            0 16px 36px rgba(15,23,42,0.14),
             0 0 0 10px ${ring}
           `,
         }}
@@ -88,7 +87,7 @@ export default function DecoratedImage({
           </div>
         )}
 
-        {/* Photo — aspect ratio comes from className on the Image */}
+        {/* Photo */}
         <Image
           src={src}
           alt={alt}
@@ -103,7 +102,7 @@ export default function DecoratedImage({
           unoptimized
         />
 
-        {/* Attached meta panel */}
+        {/* Attached meta panel — slightly more separation */}
         {meta && metaPlacement === "attached" && (
           <div className="border-t border-[#0F172A14] bg-white/98 px-4 py-3 sm:px-5 sm:py-3.5">
             {meta}

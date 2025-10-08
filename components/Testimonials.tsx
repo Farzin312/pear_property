@@ -8,8 +8,8 @@ type Testimonial = {
   role: string;
   quote: string;
   rating: number;
-  avatar: string;
   location: string;
+  avatar?: string; // optional
 };
 
 const DATA: Testimonial[] = [
@@ -20,7 +20,6 @@ const DATA: Testimonial[] = [
     quote:
       "I connected with a seller the same day. No pressure—just a straightforward, human conversation.",
     rating: 5,
-    avatar: "/images/avatars/a1.jpg",
   },
   {
     name: "Marco & Lina D.",
@@ -29,7 +28,7 @@ const DATA: Testimonial[] = [
     quote:
       "Property Pear matched us with serious local buyers. We saved on fees and closed quickly.",
     rating: 4.8,
-    avatar: "/images/avatars/a2.jpg",
+    // no avatar → will show initials "ML"
   },
   {
     name: "Nadia P.",
@@ -38,9 +37,26 @@ const DATA: Testimonial[] = [
     quote:
       "Smart alerts helped me catch a great multi-family before it hit the big portals. Messaging was smooth and secure.",
     rating: 4.9,
-    avatar: "/images/avatars/a3.jpg",
   },
 ];
+
+// smarter initials: ignore connectors/symbols and pick 2 main tokens
+function initials(name: string) {
+  const STOP = new Set(["&", "and", "of", "the", "for"]);
+  const tokens = name
+    .replace(/[^\p{L}\s]/gu, "") // keep letters + spaces (unicode-safe)
+    .split(/\s+/)
+    .filter(Boolean)
+    .filter((w) => !STOP.has(w.toLowerCase()));
+
+  const letters = tokens.slice(0, 2).map((w) => w[0]!.toUpperCase());
+
+  if (letters.length === 2) return letters.join("");
+  if (letters.length === 1)
+    return letters[0] + tokens[0].slice(1, 2).toUpperCase();
+  // ultimate fallback: first two visible chars of the original string
+  return name.trim().slice(0, 2).toUpperCase();
+}
 
 export default async function Testimonials() {
   const aggRating =
@@ -68,26 +84,51 @@ export default async function Testimonials() {
       id="testimonials"
       align="center"
       title="Loved by New York buyers & sellers"
-      subtitle={`${aggRating.toFixed(1)}/5 average from recent reviews`}
+      subtitle="Hear it from NYC buyers & sellers" // ✨ short & engaging
       emphasis="gradient"
       emphasizeFirst={1}
+      rightAction={
+        // compact rating chip in header area
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#0F172A0D] px-3 py-1 text-[12px] font-semibold text-[#0F172A]">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            aria-hidden
+            className="opacity-80"
+          >
+            <path
+              fill="currentColor"
+              d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
+            />
+          </svg>
+          {aggRating.toFixed(1)}
+          <span className="opacity-60">/5</span>
+        </span>
+      }
     >
-      <ul className="grid grid-cols-1 md:px-8 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 md:px-8 items-stretch">
         {DATA.map((t) => (
           <li
             key={t.name}
-            className="relative rounded-[24px] border border-[#0F172A14] bg-white p-6 shadow-[0_10px_30px_rgba(15,23,42,0.08)]"
+            className="relative h-full rounded-[24px] border border-[#0F172A14] bg-white p-6 shadow-[0_10px_30px_rgba(15,23,42,0.08)] flex flex-col"
           >
             <div className="flex items-center gap-4">
-              <div className="relative h-12 w-12 overflow-hidden rounded-full">
-                <Image
-                  src={t.avatar}
-                  alt={`${t.name} avatar`}
-                  fill
-                  className="object-cover"
-                  sizes="48px"
-                />
-              </div>
+              {t.avatar ? (
+                <div className="relative h-12 w-12 overflow-hidden rounded-full ring-1 ring-black/5">
+                  <Image
+                    src={t.avatar}
+                    alt={`${t.name} avatar`}
+                    fill
+                    className="object-cover"
+                    sizes="48px"
+                  />
+                </div>
+              ) : (
+                <div className="h-12 w-12 rounded-full bg-[#F4FAE9] text-[#0F172A] ring-1 ring-black/5 grid place-items-center font-semibold">
+                  {initials(t.name)}
+                </div>
+              )}
               <div>
                 <div className="text-[15px] font-semibold text-[#0F172A]">
                   {t.name}
@@ -102,10 +143,11 @@ export default async function Testimonials() {
               “{t.quote}”
             </blockquote>
 
-            <div className="mt-4 flex items-center gap-2">
+            {/* Stars are aligned since this row sits at the bottom on all cards */}
+            <div className="mt-auto pt-4 flex items-center gap-2">
               <Stars rating={t.rating} />
-              <span className="text-sm text-[#0F172A]/70">
-                {t.rating.toFixed(1)}/5
+              <span className="rounded-full bg-[#0F172A0D] px-2 py-0.5 text-[11px] font-semibold text-[#0F172A]/75">
+                {t.rating.toFixed(1)}
               </span>
             </div>
 

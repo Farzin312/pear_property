@@ -4,7 +4,7 @@ export type NavItem = { label: string; href: string };
 
 export default function DesktopPrimaryNav({ items }: { items: NavItem[] }) {
   return (
-    <nav aria-label="Primary" className="hidden md:block">
+    <nav aria-label="Primary" className="hidden lg:block">
       <ul className="flex items-center gap-6">
         {items.map((item) => (
           <li key={item.href}>

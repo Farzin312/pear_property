@@ -1,23 +1,28 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Only these require auth:
 const PROTECTED_PREFIXES = [
-  "/faq*/",
+  "/dashboard",
+  "/dashboard/",
+  "/dashboard/profile",
+  "/dashboard/favorites",
+  "/dashboard/listings",
+  "/dashboard/messages",
 ];
+
+// Only treat explicit auth pages as "auth area"
+const AUTH_PREFIXES = ["/auth/login", "/auth/sign-up", "/auth/forgot-password"];
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, // anon/publishable key
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
       cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet) {
+        getAll: () => request.cookies.getAll(),
+        setAll: (cookiesToSet) => {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
           supabaseResponse = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) =>
@@ -28,32 +33,30 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  // Keep this call to stabilize sessions
-  const { data } = await supabase.auth.getClaims();
-  const user = data?.claims;
+  // Use getUser() (more stable than getClaims() for SSR)
+  const { data: auth } = await supabase.auth.getUser();
+  const isLoggedIn = !!auth.user;
 
-  const { pathname } = request.nextUrl;
+  const { pathname, searchParams } = request.nextUrl;
   const isProtected = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p));
-  const isAuthArea =
-    pathname === "/" ||
-    pathname.startsWith("/login") ||
-    pathname.startsWith("/auth");
+  const isAuthRoute = AUTH_PREFIXES.some((p) => pathname.startsWith(p));
 
-  // Redirect ONLY when the path is protected and user is not logged in
-  if (isProtected && !user && !isAuthArea) {
+  // 1) If hitting protected route without a session → send to login
+  if (isProtected && !isLoggedIn) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
-    url.searchParams.set("redirectTo", pathname);
+    url.searchParams.set("redirectTo", pathname + (searchParams.size ? `?${searchParams}` : ""));
     return NextResponse.redirect(url);
   }
 
-  // For non-protected routes (including unknown paths), let Next handle it.
-  // Unknown paths will hit not-found.tsx as desired.
+  // 2) If already logged in and on an auth page → push to dashboard
+  if (isLoggedIn && isAuthRoute) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/dashboard";
+    url.searchParams.delete("redirectTo");
+    return NextResponse.redirect(url);
+  }
+
+  // Default pass-through
   return supabaseResponse;
 }
-
-/*  "/dashboard",
-  "/favorites",
-  "/messages",
-  "/sell",
-  "/faq"*/ 

@@ -1,111 +1,163 @@
-import { getViewer } from "@/lib/auth/viewer";
-import { createClient as createSupabaseServerClient } from "@/lib/supabase/server";
-import MembershipStatus from "@/components/dashboard/MembershipStatus";
-import ListingsTable from "@/components/dashboard/ListingsTable";
-import FavoritesTable from "@/components/dashboard/FavoritesTable";
-import SubscriptionPrefs from "@/components/dashboard/SubscriptionPrefs";
-import {
-  getBuyerFavoritesWithSellers,
-  getMailingPref,
-} from "@/lib/db/dashboard";
-
+// app/dashboard/page.tsx
 export const dynamic = "force-dynamic";
 
-export default async function DashboardPage() {
-  const viewer = await getViewer();
-  if (
-    !viewer ||
-    typeof viewer.userId !== "string" ||
-    typeof viewer.isLoggedIn !== "boolean"
-  ) {
-    return (
-      <main className="mx-auto max-w-6xl px-4 py-12">
-        <h1 className="text-2xl font-bold text-slate-900">Please sign in</h1>
-      </main>
-    );
-  }
-  if (!viewer?.isLoggedIn) {
-    return (
-      <main className="mx-auto max-w-6xl px-4 py-12">
-        <h1 className="text-2xl font-bold text-slate-900">Please sign in</h1>
-      </main>
-    );
-  }
+import { getUserOrRedirect } from "@/lib/auth/guard";
+import {
+  getOverviewStats,
+  getRecentNotifications,
+  getRecentConversations,
+  getRecentFavoritesAffectingSeller,
+  getProfileWithSubscription,
+} from "@/app/data/dashboard";
+import KpiStat from "@/components/dashboard/KpiStat";
+import NotificationList from "@/components/dashboard/NotificationList";
+import ConversationList from "@/components/dashboard/ConversationList";
+import FavoriteGrid from "@/components/dashboard/FavoriteGrid";
+import Link from "next/link";
 
-  const supabase = await createSupabaseServerClient();
+function initials(nameOrEmail: string) {
+  const s = nameOrEmail.trim();
+  if (!s) return "PP";
+  const parts = s.includes("@") ? s.replace(/@.*/, "") : s;
+  return parts
+    .split(/[.\s_-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join("");
+}
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("is_buyer,is_seller")
-    .eq("user_id", viewer.userId)
-    .maybeSingle();
+export default async function DashboardHome() {
+  const user = await getUserOrRedirect();
+  const [profile, stats, notifications, convos, sellerFavs] = await Promise.all(
+    [
+      getProfileWithSubscription(user.id),
+      getOverviewStats(user.id),
+      getRecentNotifications(user.id),
+      getRecentConversations(user.id, 5),
+      getRecentFavoritesAffectingSeller(user.id, 6),
+    ]
+  );
 
-  const [mailing, favorites] = await Promise.all([
-    getMailingPref(viewer.userId),
-    getBuyerFavoritesWithSellers(viewer.userId),
-  ]);
+  const greetingName = profile?.display_name?.trim() || "there";
+  const avatarUrl = profile?.avatar_url || "";
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 space-y-8">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold text-slate-900">Your Dashboard</h1>
-        <p className="text-slate-600">
-          Manage your plan, listings, favorites, and alerts.
-        </p>
-      </header>
+    <>
+      {/* Hero / Welcome panel */}
+      <section
+        className="relative overflow-hidden rounded-2xl border border-black/10 bg-white p-6 shadow-sm"
+        aria-label="Welcome"
+      >
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(600px_200px_at_20%_-20%,#73981D15,transparent),radial-gradient(400px_180px_at_90%_10%,#D9791312,transparent)]" />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-6">
-          {profile?.is_seller ? (
-            <section aria-labelledby="your-listings" className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h2
-                  id="your-listings"
-                  className="text-base font-semibold text-slate-900"
-                >
-                  Your listings
-                </h2>
-                <a
-                  href="/sell/new"
-                  className="text-sm font-medium text-[#73981D] hover:underline"
-                >
-                  + New listing
-                </a>
-              </div>
-              {/* @ts-expect-error Async Server Component */}
-              <ListingsTable userId={viewer.id} />
-            </section>
-          ) : null}
+        <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
+          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full border border-black/10 bg-[#f1f5f9] text-[#0F172A] grid place-items-center">
+            {avatarUrl ? (
+              <img
+                src={avatarUrl}
+                alt="Your avatar"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <span className="text-sm font-semibold">
+                {initials(
+                  profile?.display_name || user.email || "Pear Property"
+                )}
+              </span>
+            )}
+          </div>
 
-          <section aria-labelledby="favorites" className="space-y-3">
-            <h2
-              id="favorites"
-              className="text-base font-semibold text-slate-900"
-            >
-              Your saved homes
-            </h2>
-            <FavoritesTable
-              items={favorites.map((p) => ({
-                property_id: p.property_id,
-                property_url_key: p.property_url_key,
-                headline: p.headline,
-                price_usd: p.price_usd,
-                city: p.city,
-                state_region: p.state_region,
-                bedrooms: p.bedrooms,
-                bathrooms: p.bathrooms,
-                interior_sqft: p.interior_sqft,
-              }))}
-            />
-          </section>
+          <div className="text-center sm:text-left">
+            <h1 className="text-2xl font-bold text-[#0F172A]">
+              Welcome back, {greetingName}
+            </h1>
+            <p className="mt-1 text-sm text-[#475569]">
+              Your account at a glance — messages, favorites, and listings.
+            </p>
+          </div>
         </div>
 
-        <aside className="space-y-6">
-          {/* @ts-expect-error Async Server Component */}
-          <MembershipStatus userId={viewer.id} />
-          <SubscriptionPrefs initialOptIn={Boolean(mailing.opted_in)} />
-        </aside>
+        {/* Quick actions */}
+        <div className="mt-4 flex justify-center sm:justify-normal flex-wrap gap-2 ">
+          <Link
+            prefetch
+            href="/dashboard/profile"
+            className="rounded-xl border border-[#ab444433] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#d2999933] focus:outline-none focus:ring-2 focus:ring-[#73981D]"
+          >
+            Edit profile
+          </Link>
+          <Link
+            prefetch
+            href="/dashboard/favorites"
+            className="rounded-xl border border-[#73981D33] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#73981D0D] focus:outline-none focus:ring-2 focus:ring-[#73981D]"
+          >
+            View favorites
+          </Link>
+          <Link
+            prefetch
+            href="/dashboard/listings"
+            className="rounded-xl border border-[#D9791333] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#D979130D] focus:outline-none focus:ring-2 focus:ring-[#D97913]"
+          >
+            Manage listings
+          </Link>
+          <Link
+            prefetch
+            href="/dashboard/messages"
+            className="rounded-xl border border-black/10 bg-white px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-black/5 focus:outline-none focus:ring-2 focus:ring-[#0F172A]/20"
+          >
+            Open messages
+          </Link>
+        </div>
+      </section>
+
+      {/* KPIs */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiStat label="New messages" value={stats.newMessages} tone="pear" />
+        <KpiStat
+          label="Active conversations"
+          value={stats.activeConversations}
+          tone="ink"
+        />
+        <KpiStat
+          label="Favorites on your listings"
+          value={stats.recentFavoritesOnSeller}
+          tone="accent"
+        />
+        <KpiStat
+          label="Your favorites"
+          value={stats.myFavorites}
+          tone="slate"
+        />
       </div>
-    </main>
+
+      {/* Notifications */}
+      <section aria-label="Notifications" className="space-y-3">
+        <h2 className="text-center sm:text-start text-lg font-semibold text-[#0F172A]">
+          Notifications
+        </h2>
+        <NotificationList items={notifications} />
+      </section>
+
+      {/* Split: Conversations + Seller interest */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section aria-label="Recent Conversations" className="space-y-3">
+          <h2 className="text-center sm:text-start text-lg font-semibold text-[#0F172A]">
+            Recent Conversations
+          </h2>
+          <ConversationList items={convos} />
+        </section>
+
+        <section aria-label="Potential Buyers" className="space-y-3">
+          <h2 className="text-center sm:text-start text-lg font-semibold text-[#0F172A]">
+            Potential Buyers
+          </h2>
+          <FavoriteGrid
+            items={sellerFavs}
+            emptyLabel="No recent interest yet."
+          />
+        </section>
+      </div>
+    </>
   );
 }

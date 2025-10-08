@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { Button } from "./Button";
 import clsx from "clsx";
 
@@ -9,30 +10,19 @@ type ModalProps = {
   onOpenChange: (v: boolean) => void;
   title?: string;
   description?: string;
-  /** Main content (can be a short sentence; keep it brief) */
   children?: React.ReactNode;
-
-  /** Primary action (single CTA in compact mode) */
   action?: {
     label: string;
     onClick: () => void;
     variant?: "primary" | "accent" | "neutral";
   };
-
-  /** Footer layout */
   layout?: "default" | "compact";
-
-  /** Show the neutral dismiss button */
   showDismiss?: boolean;
-
-  /** Dismiss button label (when shown) */
   dismissLabel?: string;
-
-  /** Allow closing by clicking the backdrop (default true) */
   onBackdropClose?: boolean;
-
-  /** Custom className for panel if needed */
   className?: string;
+  /** 'dim' (default) adds a dark overlay; 'none' = no overlay */
+  backdrop?: "dim" | "none";
 };
 
 export default function Modal({
@@ -47,14 +37,13 @@ export default function Modal({
   dismissLabel = "Close",
   onBackdropClose = true,
   className,
+  backdrop = "dim",
 }: ModalProps) {
-  // sensible defaults: compact → no dismiss button, default → has dismiss
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
+
   const shouldShowDismiss =
-    typeof showDismiss === "boolean"
-      ? showDismiss
-      : layout === "default"
-      ? true
-      : false;
+    typeof showDismiss === "boolean" ? showDismiss : layout === "default";
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) =>
@@ -63,9 +52,9 @@ export default function Modal({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onOpenChange]);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
-  return (
+  const panel = (
     <div
       role="dialog"
       aria-modal="true"
@@ -73,21 +62,21 @@ export default function Modal({
       className="fixed inset-0 z-[1000] grid place-items-center p-4"
       onClick={() => onBackdropClose && onOpenChange(false)}
     >
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" />
+      {/* Backdrop (optional) */}
+      {backdrop === "dim" && (
+        <div className="absolute inset-0 bg-black/40" aria-hidden="true" />
+      )}
 
       {/* Panel */}
       <div
         className={clsx(
           "relative w-full max-w-sm rounded-2xl border border-[#0F172A14] bg-white shadow-xl",
           "px-5 py-5 sm:px-6 sm:py-6",
-          // subtle brand glow ring on focusable descendants
           "focus-within:ring-2 focus-within:ring-[#73981D33]",
           className
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         {(title || description) && (
           <div className="mb-3">
             {title && (
@@ -104,12 +93,10 @@ export default function Modal({
           </div>
         )}
 
-        {/* Body (keep concise) */}
         {children && (
           <div className="text-sm text-[#0F172A]/85">{children}</div>
         )}
 
-        {/* Footer */}
         <div
           className={clsx(
             "mt-4 flex gap-2",
@@ -121,7 +108,6 @@ export default function Modal({
               {dismissLabel}
             </Button>
           )}
-
           {action && (
             <Button
               variant={action.variant ?? "primary"}
@@ -131,8 +117,6 @@ export default function Modal({
               {action.label}
             </Button>
           )}
-
-          {/* Compact layout: optionally show a small link-like dismiss under CTA */}
           {layout === "compact" && shouldShowDismiss && (
             <button
               type="button"
@@ -147,4 +131,6 @@ export default function Modal({
       </div>
     </div>
   );
+
+  return createPortal(panel, document.body);
 }

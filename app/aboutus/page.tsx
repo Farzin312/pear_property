@@ -4,9 +4,14 @@ import Image from "next/image";
 import { Section } from "@/components/reusable/Section";
 import { ImageMosaic } from "@/components/about/ImageMosaic";
 import { StatStrip } from "@/components/reusable/StatStrip";
-import { PricingCard } from "@/components/reusable/PricingCard";
 import { InfoSection } from "@/components/about/InfoSection";
 import ClientCTA from "@/components/about/ClientCTA";
+import {
+  CheckCircle2,
+  MessageSquare,
+  CalendarCheck2,
+  ShieldCheck,
+} from "lucide-react";
 
 export const dynamic = "force-static";
 
@@ -67,6 +72,29 @@ export default function AboutUsPage() {
       "Pear Property helps buyers and sellers connect with transparency, innovative technology, and exceptional customer service.",
   };
 
+  const features = [
+    {
+      title: "Verified photos & complete details",
+      blurb: "Every listing checked—no guesswork.",
+      Icon: CheckCircle2,
+    },
+    {
+      title: "Clear messaging & scheduling",
+      blurb: "Ask, answer, and book without chaos.",
+      Icon: MessageSquare,
+    },
+    {
+      title: "Smart matching to your preferences",
+      blurb: "We surface places that actually fit.",
+      Icon: CalendarCheck2,
+    },
+    {
+      title: "No dark patterns, no hidden steps",
+      blurb: "Plain language and predictable flows.",
+      Icon: ShieldCheck,
+    },
+  ];
+
   return (
     <>
       <script
@@ -91,22 +119,38 @@ export default function AboutUsPage() {
               --pp-accent:#D97913;  /* orange */
               --pp-ink:#0F172A;
               --pp-sub:#475569;
+
+              /* soft tints for fashionable cards */
+              --pp-primary-06: rgba(115,152,29,0.06);
+              --pp-accent-06:  rgba(217,121,19,0.06);
+              --pp-primary-12: rgba(115,152,29,0.12);
+              --pp-accent-12:  rgba(217,121,19,0.12);
+
+              /* card gradient + subtle border tint */
+              --pp-card-bg: linear-gradient(135deg, var(--pp-primary-06), var(--pp-accent-06));
+              --pp-card-ring: color-mix(in oklab, var(--pp-ink) 8%, white);
+
+              /* sheen + glow for hover */
+              --pp-card-sheen: radial-gradient(90% 80% at 10% 10%, rgba(255,255,255,0.65), rgba(255,255,255,0) 60%);
+              --pp-card-glow: 0 8px 24px rgba(15,23,42,0.12);
             }
           `,
         }}
       />
 
-      <main id="main" className="bg-white sm:mx-10">
+      <main id="main" className="bg-white mx-auto sm:mx-10">
+        {/* ───────────────── HERO ───────────────── */}
         <Section align="left" className="reveal-up">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-[1fr,0.95fr] md:gap-12 md:items-center">
-            {/* LEFT: image (stacks on top for mobile) */}
+          {/* slightly wider right column to balance left image */}
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-[0.85fr,1.05fr] md:gap-12 md:items-center">
+            {/* LEFT: image */}
             <div className="relative overflow-hidden rounded-3xl border border-slate-200 shadow-sm">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 -z-10"
                 style={{
                   background:
-                    "radial-gradient(60% 50% at 10% 10%, rgba(115,152,29,0.08), transparent 60%), radial-gradient(50% 45% at 100% 100%, rgba(217,121,19,0.08), transparent 60%)",
+                    "radial-gradient(70% 60% at 30% 40%, rgba(115,152,29,0.08), transparent 70%), radial-gradient(60% 50% at 80% 70%, rgba(217,121,19,0.08), transparent 60%)",
                 }}
               />
               <Image
@@ -114,94 +158,136 @@ export default function AboutUsPage() {
                 alt="Happy new homeowners receiving keys"
                 width={1200}
                 height={900}
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="h-[240px] w-full object-cover sm:h-[360px] md:h-[440px]"
+                sizes="(max-width: 768px) 100vw, 48vw"
+                className="h-[240px] w-full object-cover sm:h-[340px] md:h-[420px]"
                 priority
                 unoptimized
               />
             </div>
 
-            {/* RIGHT: all text lives here (title, subtitle, body, CTA) */}
-            <div className="max-w-xl md:max-w-[38rem] md:ml-auto">
-              {/* Title with hero-matching gradient tail */}
-              <h2 className="text-3xl font-semibold tracking-[-0.01em] text-[#0F172A] sm:text-4xl">
-                Detail focused &
+            {/* RIGHT: copy + features + CTA */}
+            <div className="mx-auto max-w-2xl text-center md:max-w-[42rem]">
+              <h2 className="mt-2 text-3xl font-semibold tracking-[-0.01em] text-[var(--pp-ink)] sm:text-4xl">
+                Detail focused &{" "}
                 <span className="bg-[linear-gradient(90deg,#73981D,#D97913)] bg-clip-text text-transparent">
-                  {" "}
                   transparent by design
                 </span>
               </h2>
 
-              {/* Subtitle */}
-              <p className="mt-3 text-[15px] leading-7 text-[#0F172A]/75 sm:text-lg">
+              <p className="mt-3 text-[16px] leading-7 text-[color:var(--pp-ink)]/80 sm:text-[17px] sm:leading-8">
                 We pair buyers and sellers using clear information, crisp
                 imagery, and a user experience that respects your time.
               </p>
 
-              {/* Supporting copy */}
-              <div className="mt-5 space-y-3 text-[15px] leading-7 text-[#0F172A]/80">
-                <p>
-                  Whether you’re buying your first place or maximizing a sale,
-                  we keep the process predictable: thorough listings, honest
-                  communication, and tools that cut noise—not corners.
-                </p>
-                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <li className="inline-flex items-start gap-2">
-                    <span
-                      className="mt-2 h-1.5 w-1.5 rounded-full bg-[#73981D]"
-                      aria-hidden
-                    />
-                    <span>Verified photos & complete details</span>
-                  </li>
-                  <li className="inline-flex items-start gap-2">
-                    <span
-                      className="mt-2 h-1.5 w-1.5 rounded-full bg-[#73981D]"
-                      aria-hidden
-                    />
-                    <span>Clear messaging & scheduling</span>
-                  </li>
-                  <li className="inline-flex items-start gap-2">
-                    <span
-                      className="mt-2 h-1.5 w-1.5 rounded-full bg-[#73981D]"
-                      aria-hidden
-                    />
-                    <span>Smart matching to your preferences</span>
-                  </li>
-                  <li className="inline-flex items-start gap-2">
-                    <span
-                      className="mt-2 h-1.5 w-1.5 rounded-full bg-[#73981D]"
-                      aria-hidden
-                    />
-                    <span>No dark patterns, no hidden steps</span>
-                  </li>
-                </ul>
-              </div>
+              <p className="mt-2 text-[14.5px] leading-[1.7] text-[color:var(--pp-ink)]/70">
+                Whether you’re buying your first place or maximizing a sale, we
+                keep the process predictable: thorough listings, honest
+                communication, and tools that cut noise—not corners.
+              </p>
 
-              {/* CTA (uses your Button via ClientCTA; no server onClick) */}
-              <ClientCTA
-                className="mt-6"
-                primaryHref="/auth/sign-up"
-                primaryLabel="Get Started"
-                primaryVariant="primary"
-                secondaryHref="/contact"
-                secondaryLabel="Contact Us"
-                secondaryVariant="neutral"
-              />
+              {/* ── FEATURE CARDS (refined look) ── */}
+              <ul
+                className="
+                  mt-5 grid grid-cols-1 gap-3
+                  sm:[grid-template-columns:repeat(auto-fit,minmax(236px,1fr))]
+                "
+              >
+                {features.map(({ title, blurb, Icon }) => (
+                  <li
+                    key={title}
+                    className="
+                      relative overflow-hidden rounded-2xl ring-1 p-3.5
+                      transition-all duration-200
+                      bg-white
+                      hover:-translate-y-[2px]
+                      focus-within:-translate-y-[2px]
+                    "
+                    style={{
+                      background:
+                        "linear-gradient(0deg, rgba(255,255,255,0.92), rgba(255,255,255,0.92)), var(--pp-card-bg)",
+                      boxShadow:
+                        "inset 0 0 0 1px var(--pp-card-ring), var(--pp-card-glow)",
+                    }}
+                  >
+                    {/* sheen */}
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                      style={{ background: "var(--pp-card-sheen)" }}
+                    />
+
+                    <div className="flex items-start gap-3">
+                      {/* gradient chip */}
+                      <span
+                        className="
+                          inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-xl
+                          ring-1 ring-[color:var(--pp-card-ring)]
+                        "
+                        style={{
+                          background:
+                            "linear-gradient(135deg, var(--pp-primary), var(--pp-accent))",
+                        }}
+                      >
+                        <Icon aria-hidden className="h-4.5 w-4.5 text-white" />
+                      </span>
+
+                      <div className="min-w-0 text-left">
+                        {/* title with subtle gradient underline */}
+                        <p className="text-[15px] font-semibold tracking-[-0.01em] text-[color:var(--pp-ink)]">
+                          {title}
+                        </p>
+                        <p className="mt-1 text-[13px] leading-5 text-[color:var(--pp-ink)]/70">
+                          {blurb}
+                        </p>
+
+                        {/* brand accent bar */}
+                        <span
+                          className="
+                            mt-2 block h-[3px] w-8 rounded-full
+                            transition-all duration-200
+                            group-hover:w-14
+                          "
+                          style={{
+                            background:
+                              "linear-gradient(90deg, var(--pp-primary), var(--pp-accent))",
+                            opacity: 0.9,
+                          }}
+                          aria-hidden
+                        />
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="flex justify-center">
+                <ClientCTA
+                  className="mt-5"
+                  primaryHref="/auth/sign-up"
+                  primaryLabel="Get Started"
+                  primaryVariant="primary"
+                  secondaryHref="/contact"
+                  secondaryLabel="Contact Us"
+                  secondaryVariant="neutral"
+                />
+              </div>
             </div>
           </div>
         </Section>
 
-        {/* Credibility strip with STARS (uses lucide-react or text stars) */}
         <StatStrip
           className="reveal-up"
           rating={4.9}
           ratingLabel="Customer reviews"
         />
 
-        {/* Visual story: homes + people (tilted board) */}
+        {/* MOSAIC — Section heading with gradient emphasis (no eyebrow) */}
         <Section
+          align="center"
           title="What a better experience looks like"
           subtitle="Browse with confidence. Message sellers clearly. Schedule viewings that fit your life."
+          emphasis="gradient"
+          emphasizeFirst={3}
           className="reveal-up"
         >
           <ImageMosaic />
@@ -209,74 +295,16 @@ export default function AboutUsPage() {
 
         <InfoSection className="reveal-up" />
 
-        {/* =====================  NEW: PRICING SECTION  ======================== */}
+        {/* CTA — simple heading with gradient on first word */}
         <Section
-          eyebrow="Pricing"
-          title="Simple & Fair"
-          subtitle="Sellers list for free. Buyers unlock direct messaging and listing details with a transparent monthly plan."
           align="center"
-          className="reveal-up"
+          title="Ready to explore?"
+          subtitle="Create an account to save favorites, set preferences, and message sellers with confidence."
           emphasis="gradient"
-          emphasizeLast={1}
+          emphasizeFirst={1}
+          className="reveal-up"
         >
-          <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-6 md:gap-x-10 md:grid-cols-2">
-            {/* Sellers — Free */}
-            <PricingCard
-              ribbon="Free for Sellers"
-              title="Seller"
-              price="Free"
-              cadence=""
-              description="List properties at no cost. Reach serious buyers without paywalls."
-              bullets={[
-                "Create rich listings with verified photos",
-                "Manage inquiries in one place",
-                "View interest (favorites & replies)",
-                "No fees to publish",
-              ]}
-              primaryHref="/auth/sign-up"
-              primaryLabel="List Your Property"
-              primaryVariant="primary"
-              footnote="Publishing a listing is free. Optional premium boosts may be added in the future."
-              highlight={false}
-            />
-
-            {/* Buyers — $20/mo */}
-            <PricingCard
-              ribbon="Most Popular"
-              title="Buyer"
-              price="$20"
-              cadence="/month"
-              description="Chat with sellers and unlock deeper listing details."
-              bullets={[
-                "Direct messaging with sellers",
-                "Full listing details & media",
-                "Save favorites & smart preferences",
-                "Priority responses",
-              ]}
-              primaryHref="/auth/sign-up"
-              primaryLabel="Start Membership"
-              primaryVariant="accent"
-              secondaryHref="/browse"
-              secondaryLabel="Browse First"
-              secondaryVariant="neutral"
-              footnote="Cancel anytime. Access continues until the end of your current period."
-              highlight={true}
-            />
-          </div>
-        </Section>
-
-        {/* Closing CTA (compact) */}
-        <Section align="center" className="reveal-up">
           <div className="mx-auto max-w-2xl">
-            <h2 className="text-2xl font-bold text-[var(--pp-ink)] text-center">
-              Ready to explore?
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-[var(--pp-sub)] text-center">
-              Create an account to save favorites, set preferences, and message
-              sellers with confidence.
-            </p>
-
-            {/* REPLACED: onClick buttons (server) → Client wrapper */}
             <ClientCTA
               className="mt-5 justify-center"
               primaryHref="/auth/sign-up"

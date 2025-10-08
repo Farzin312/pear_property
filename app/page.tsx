@@ -5,7 +5,7 @@ import { Section } from "@/components/reusable/Section";
 import { PricingCard } from "@/components/reusable/PricingCard";
 import { StatStrip } from "@/components/reusable/StatStrip";
 import Services from "@/components/Services";
-import FAQ from "@/components/FAQ"; // server component (no filtering/search)
+import FAQ from "@/components/FAQ";
 import dynamic from "next/dynamic";
 
 import { TrendingUp, Building2, Image as Photo } from "lucide-react";
@@ -45,6 +45,7 @@ export default async function Page() {
         <StatStrip
           variant="under-hero"
           compact
+          // wrap the rating in the same chip style used in testimonials
           rating={4.9}
           ratingLabel="Member satisfaction"
           items={[
@@ -132,7 +133,7 @@ export default async function Page() {
               primaryHref="/auth/sign-up"
               primaryLabel="Start Membership"
               primaryVariant="primary"
-              secondaryHref="/browse"
+              secondaryHref="/properties"
               secondaryLabel="Browse First"
               secondaryVariant="accent"
               footnote="Cancel anytime. Access continues until the end of your current period."

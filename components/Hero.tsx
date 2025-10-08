@@ -1,4 +1,3 @@
-// components/Hero.tsx
 import Link from "next/link";
 import { Button } from "./reusable/Button";
 import {
@@ -13,8 +12,14 @@ import {
 } from "lucide-react";
 import DecoratedImage from "@/components/reusable/DecoratedImage";
 import FreeAlert from "@/components/FreeAlert";
+import HeroEstimatorCTA from "@/components/sell/HeroEstimatorCTA";
 import type React from "react";
 
+/**
+ * Hero — buyer-first flow:
+ * Headline → proof pills → Search (floating label) → chips → Seller CTA (secondary)
+ * Clean, responsive, and SEO-friendly with JSON-LD.
+ */
 export default function Hero() {
   const jsonLd = {
     "@context": "https://schema.org",
@@ -23,7 +28,7 @@ export default function Hero() {
     url: "https://example.com",
     potentialAction: {
       "@type": "SearchAction",
-      target: "https://example.com/search?q={search_term_string}",
+      target: "https://example.com/properties?q={search_term_string}",
       "query-input": "required name=search_term_string",
     },
   };
@@ -47,7 +52,6 @@ export default function Hero() {
     objectPosition?: string;
   };
 
-  // Keep only two images
   const lifestyleTiles: Tile[] = [
     {
       src: "/images/hero/queens.jpg",
@@ -71,7 +75,10 @@ export default function Hero() {
   const pearRing = "rgba(217,121,19,0.18)";
 
   return (
-    <section className="relative isolate overflow-hidden">
+    <section
+      className="relative isolate overflow-hidden"
+      aria-labelledby="hero-heading"
+    >
       {/* Brand wash + grid */}
       <div
         aria-hidden
@@ -92,100 +99,72 @@ export default function Hero() {
 
       <div className="sm:ml-10 sm:mr-10">
         <div className="mx-auto w-full max-w-7xl px-6 md:px-8">
-          {/* ↑ Left-weighted split: lg 7/5, xl 6/6 */}
-          <div className="grid grid-cols-1 gap-y-14 gap-x-14 pb-20 pt-20 md:pt-24 lg:grid-cols-12 lg:pb-28">
-            {/* LEFT — increased visual weight */}
+          {/* Left-weighted split: lg 7/5, xl 6/6 */}
+          <div className="grid grid-cols-1 gap-y-12 gap-x-14 pb-20 pt-16 md:pt-20 lg:grid-cols-12 lg:pb-28">
+            {/* LEFT */}
             <div
-              className="lg:col-span-7 xl:col-span-6 xl:pr-12 hero-enter-left" // CHANGED
+              className="lg:col-span-7 xl:col-span-6 xl:pr-12 hero-enter-left"
               style={{ ["--d" as string]: "60ms" }}
             >
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#0F172A1A] bg-white/80 px-3 py-1 text-[11px] font-medium text-[#0F172A] shadow-sm backdrop-blur">
-                <span className="inline-flex h-2 w-2 rounded-full bg-[#73981D]" />
-                Best Market deals in New York
+              {/* Small credibility pill */}
+              <div className="mb-4 text-center sm:text-left">
+                <div className="inline-flex items-center justify-center gap-2 rounded-full border border-[#0F172A1A] bg-white/80 px-3 py-1 text-[11px] font-medium text-[#0F172A] shadow backdrop-blur-sm">
+                  <span className="inline-flex h-2 w-2 rounded-full bg-[#73981D]" />
+                  Best market deals in New York
+                </div>
               </div>
 
-              {/* Slightly larger, tighter line-height to anchor the left column */}
-              <h1 className="text-balance text-[34px] font-semibold leading-[1.05] tracking-tight text-[#0F172A] sm:text-5xl">
+              {/* Headline */}
+              <h1
+                id="hero-heading"
+                className="text-balance text-center text-[32px] font-semibold leading-[1.07] tracking-tight text-[#0F172A] sm:text-left sm:text-5xl"
+              >
                 Find New York properties others{" "}
                 <span className="bg-[linear-gradient(90deg,#73981D,#D97913)] bg-clip-text text-transparent">
                   miss entirely
                 </span>
               </h1>
 
-              {/* Wider max-w so copy breathes yet still feels substantial */}
-              <p className="mt-5 max-w-2xl text-[15px] font-light leading-7 text-[#0F172A]/75 sm:text-base">
+              {/* Subcopy */}
+              <p className="mt-5 max-w-2xl text-center text-[15px] font-light leading-7 text-[#0F172A]/75 sm:text-left">
                 We surface undervalued homes, brownstones, and multifamily deals
                 across the five boroughs before they hit the feeds so you can
                 move first.
               </p>
 
-              <ul className="mt-5 flex flex-wrap items-center gap-3 text-xs sm:text-sm text-[#0F172A]/75">
-                <li className="inline-flex items-center gap-2 rounded-full border border-[#0F172A1A] bg-white px-3 py-1.5 shadow-sm">
-                  <TrendingUp className="h-4 w-4" aria-hidden /> Local market
-                  insights
+              {/* Proof chips */}
+              <ul className="mt-3 flex flex-row items-center justify-center gap-1.5 text-[11px] text-[#0F172A]/75 sm:justify-start sm:gap-2 sm:text-sm">
+                <li className="inline-flex items-center gap-1.5 rounded-full border border-[#0F172A1A] bg-white px-2.5 py-1 shadow-sm">
+                  <TrendingUp className="h-3.5 w-3.5" aria-hidden /> Local
+                  market insights
                 </li>
-                <li className="inline-flex items-center gap-2 rounded-full border border-[#0F172A1A] bg-white px-3 py-1.5 shadow-sm">
-                  <MapPin className="h-4 w-4" aria-hidden /> Five Borough Focus
+                <li className="inline-flex items-center gap-1.5 rounded-full border border-[#0F172A1A] bg-white px-2.5 py-1 shadow-sm">
+                  <MapPin className="h-3.5 w-3.5" aria-hidden /> Five Borough
+                  Focus
                 </li>
               </ul>
 
-              {/* Search */}
-              <form
-                method="GET"
-                action="/search"
-                className="sm:mt-20 mt-5"
-                aria-label="Search New York properties by location"
-              >
-                <div className="relative flex w-full max-w-2xl items-center gap-2 rounded-2xl border border-[#0F172A1A] bg-white p-2 shadow-[0_4px_18px_rgba(0,0,0,0.06)]">
-                  <label htmlFor="q" className="sr-only">
-                    Borough, neighborhood, or ZIP
-                  </label>
-                  <Search
-                    className="ml-2 h-5 w-5 shrink-0 text-[#0F172A]/40"
-                    aria-hidden
-                  />
-                  <input
-                    id="q"
-                    name="q"
-                    type="search"
-                    autoComplete="off"
-                    placeholder="Enter borough, neighborhood, or ZIP"
-                    className="w-full bg-transparent px-3 py-3 text-[15px] text-[#0F172A] placeholder:text-[#0F172A]/50 outline-none"
-                  />
-                  <Button variant="primary" size="lg" className="mr-1.5">
-                    Search
-                  </Button>
-                </div>
+              {/* BUYER FIRST: Search immediately after proof */}
+              <SearchBar nycChips={nycChips} />
 
-                <div className="mt-4 flex flex-wrap gap-2 text-sm">
-                  {nycChips.map((city) => (
-                    <Link
-                      key={city}
-                      href={`/search?q=${encodeURIComponent(city)}`}
-                      className="rounded-full border border-[#0F172A1A] bg-white font-medium px-3 py-1.5 text-[#0F172A] shadow-sm transition hover:bg-white/90"
-                    >
-                      {city}
-                    </Link>
-                  ))}
-                </div>
-              </form>
+              {/* SELLER SECONDARY: clearly separated & below chips */}
+              <div className="mt-6 max-w-2xl">
+                <HeroEstimatorCTA />
+              </div>
             </div>
 
-            {/* RIGHT — two images, slightly narrower + more “reason to explore” */}
+            {/* RIGHT — two images */}
             <div
-              className="lg:col-span-5 xl:col-span-6 relative hero-right-anim" // CHANGED
+              className="relative lg:col-span-5 xl:col-span-6 hero-right-anim"
               style={{ ["--d"]: "120ms" } as Record<string, string>}
             >
               {/* Ambient glow */}
               <div
                 aria-hidden
-                className="pointer-events-none absolute right-0 top-16 z-5 hidden h-[640px] w-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(115,152,29,0.16),transparent_80%)] blur-2xl lg:block animate-hero-glow"
+                className="hero-glow-static pointer-events-none absolute right-0 top-16 z-5 hidden h-[640px] w-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(115,152,29,0.16),transparent_80%)] blur-2xl lg:block"
               />
 
-              {/* Make image column a bit narrower: reduce max-w */}
               <div className="mx-auto w-full max-w-[860px] xl:max-w-[940px]">
-                {" "}
-                {/* CHANGED */}
                 <div className="px-6 md:px-8">
                   <div className="space-y-8">
                     {lifestyleTiles.map((t, idx) => (
@@ -196,18 +175,19 @@ export default function Hero() {
                         priority={idx === 0}
                         variant={t.variant}
                         objectPosition={t.objectPosition}
-                        // Slightly less wide feeling via aspect + contained badge style
-                        className="aspect-[16/9] md:aspect-[17/9]" // CHANGED (narrower)
+                        className="aspect-[16/9] md:aspect-[17/9]"
                         metaPlacement="attached"
                         meta={<BadgeMeta borough={t.borough} range={t.range} />}
                       />
                     ))}
                   </div>
                 </div>
-                <p className="px-6 md:px-8 mt-5 text-xs text-[#0F172A]/55">
+
+                <p className="mt-5 px-6 text-xs text-[#0F172A]/55 md:px-8">
                   *Sample neighborhoods & estimated ranges for illustration.
                   Sign in to view live properties and pricing.
                 </p>
+
                 {/* Smart Alerts CTA */}
                 <div
                   className="mt-6 rounded-[26px] p-3 sm:p-3.5"
@@ -223,15 +203,16 @@ export default function Hero() {
                       `,
                     }}
                   >
-                    <div className="grid gap-4 p-4 sm:p-5 sm:grid-cols-[1fr_auto] sm:items-center">
+                    <div className="grid gap-4 p-4 sm:grid-cols-[1fr_auto] sm:items-center sm:p-5">
                       <div className="min-w-0">
-                        <p className="text-[15px] font-semibold text-[#0F172A] sm:text-base flex items-center gap-2">
+                        <p className="flex items-center gap-2 text-[15px] font-semibold text-[#0F172A] sm:text-base">
                           <Bell
                             className="h-5 w-5 text-[#73981D]"
                             aria-hidden
                           />
                           Smart alerts
                         </p>
+
                         <ul className="mt-2 grid grid-cols-2 gap-2 text-sm text-[#0F172A]/75 sm:grid-cols-3">
                           <li className="inline-flex items-center gap-2 whitespace-nowrap">
                             <Zap className="h-4 w-4" aria-hidden /> Matches
@@ -245,7 +226,8 @@ export default function Hero() {
                             1-click unsub
                           </li>
                         </ul>
-                        <p className="mt-2 hidden text-xs text-[#0F172A]/60 sm:flex items-center gap-2">
+
+                        <p className="mt-2 hidden items-center gap-2 text-xs text-[#0F172A]/60 sm:flex">
                           <Mail className="h-4 w-4" aria-hidden /> Alerts hit
                           your inbox the moment a match appears.
                         </p>
@@ -271,8 +253,10 @@ export default function Hero() {
             </div>
           </div>
 
+          {/* JSON-LD */}
           <script
             type="application/ld+json"
+            // eslint-disable-next-line react/no-danger
             dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
           />
         </div>
@@ -281,24 +265,146 @@ export default function Hero() {
   );
 }
 
-/** Friendly, professional chips */
+/** Mobile: stacked full-width.  sm+: two equal columns.  No awkward truncation. */
 function BadgeMeta({ borough, range }: { borough: string; range: string }) {
   return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div
+      className="
+        grid gap-2
+        grid-cols-1
+        sm:grid-cols-2 sm:[grid-template-columns:minmax(0,1fr)_minmax(0,1fr)]
+      "
+    >
+      {/* Location */}
       <div className="min-w-0">
-        <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#0F172A14] bg-white px-3 py-1.5 shadow-sm">
+        <div
+          className="
+            flex w-full items-center gap-2 rounded-full
+            border border-[#0F172A14] bg-white px-3 py-2.5 shadow-sm
+            min-h-[44px]
+          "
+        >
           <MapPin className="h-4 w-4 text-[#73981D]" aria-hidden />
-          <span className="truncate text-[13px] font-medium text-[#0F172A]">
+          <span
+            className="
+              text-[13px] font-medium text-[#0F172A]
+              text-pretty  /* allow natural wrapping on mobile */
+              sm:truncate  /* only truncate on larger screens */
+            "
+          >
             {borough}
           </span>
         </div>
       </div>
-      <div className="inline-flex items-center gap-1.5 rounded-full border border-[#73981D2e] bg-[#F4FAE9] px-3 py-1.5">
-        <Tag className="h-4 w-4 text-[#73981D]" aria-hidden />
-        <span className="text-[13px] font-semibold text-[#0F172A]">
-          {range}
-        </span>
+
+      {/* Price */}
+      <div>
+        <div
+          className="
+            flex w-full items-center gap-1.5 rounded-full
+            border border-[#73981D2e] bg-[#F4FAE9] px-3 py-2.5
+            min-h-[44px]
+          "
+        >
+          <Tag className="h-4 w-4 text-[#96981d]" aria-hidden />
+          <span className="text-[13px] font-semibold text-[#0F172A] text-pretty">
+            {range}
+          </span>
+        </div>
       </div>
     </div>
+  );
+}
+
+/** Buyer-first search with floating label and chips (no eyebrow headings) */
+function SearchBar({ nycChips }: { nycChips: string[] }) {
+  return (
+    <form
+      role="search"
+      method="GET"
+      action="/properties"
+      aria-label="Search New York properties by location"
+      className="mt-6 sm:mt-8"
+    >
+      <div
+        className={[
+          "relative w-full max-w-2xl rounded-2xl border border-[#0F172A1A] bg-white/95 shadow-[0_4px_18px_rgba(0,0,0,0.06)]",
+          "p-2 sm:p-2.5",
+          "focus-within:border-[#73981D33] focus-within:shadow-[0_10px_28px_rgba(15,23,42,0.12)]",
+        ].join(" ")}
+        style={{
+          background:
+            "radial-gradient(140% 120% at 10% 0%, rgba(115,152,29,0.06), rgba(217,121,19,0.05) 35%, transparent 70%), #ffffff",
+        }}
+      >
+        <div className="flex items-center">
+          <Search
+            aria-hidden
+            className="ml-2 h-5 w-5 shrink-0 text-[#0F172A]/40 sm:ml-3"
+          />
+
+          {/* Floating label input */}
+          <div className="relative flex-1">
+            <input
+              id="q"
+              name="q" // properties page expects ?q=
+              type="search"
+              autoComplete="off"
+              placeholder=" " // enable placeholder-shown for floating label
+              className={[
+                "peer w-full bg-transparent px-3 py-3 outline-none",
+                "text-[15px] text-[#0F172A] placeholder:text-transparent",
+                "sm:py-3.5 sm:text-base",
+                "md:pr-40", // room for docked button
+              ].join(" ")}
+              aria-describedby="search-help"
+            />
+            <label
+              htmlFor="q"
+              className={[
+                "pointer-events-none absolute left-3 top-2 text-[11px] font-medium text-[#0F172A]/60 transition-all",
+                // when empty, center label inside like a placeholder
+                "peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:text-[15px] peer-placeholder-shown:font-normal",
+                // on focus/value, float to the top-left
+                "peer-focus:top-0 peer-focus:translate-y-0 peer-focus:text-[11px] peer-focus:font-medium",
+              ].join(" ")}
+            >
+              Enter borough, neighborhood, or ZIP
+            </label>
+          </div>
+
+          {/* Mobile inline; Desktop docked right */}
+          <div className="ml-2 md:ml-0 md:absolute md:inset-y-2 md:right-2 md:flex md:items-center">
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              className="w-full md:w-auto md:px-6"
+              aria-label="Search properties"
+            >
+              Search
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <p id="search-help" className="sr-only">
+        Search by any New York borough, neighborhood, or ZIP code.
+      </p>
+
+      {/* Quick chips */}
+      <div className="mt-4 flex flex-wrap justify-center gap-2 text-sm sm:justify-start">
+        {nycChips.map((city) => (
+          <Link
+            key={city}
+            href={`/properties?q=${encodeURIComponent(city)}`}
+            className="rounded-full border border-[#0F172A1A] bg-white px-3 py-1.5 font-medium text-[#0F172A] shadow-sm transition hover:bg-white/90"
+            aria-label={`Search ${city}`}
+          >
+            {city}
+          </Link>
+        ))}
+      </div>
+    </form>
   );
 }

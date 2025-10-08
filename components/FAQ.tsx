@@ -56,7 +56,7 @@ export default function FAQ() {
     <Section
       id="faq"
       align="center"
-      title="Questions, answered"
+      title="Questions & Answers"
       subtitle="Everything you need to get started with Property Pear"
       emphasis="gradient"
       emphasizeFirst={1}

@@ -35,7 +35,7 @@ export function SignUpForm({
         password,
         options: {
           // keep original redirect target
-          emailRedirectTo: `${window.location.origin}/protected`,
+          emailRedirectTo: `${window.location.origin}/dashboard`,
         },
       });
       if (error) throw error;

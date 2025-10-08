@@ -1,13 +1,15 @@
-import Link from "next/link";
+// components/layout/Navbar.tsx (SERVER — keeps SEO)
 import Logo from "@/components/reusable/Logo";
 import DesktopPrimaryNav, { type NavItem } from "./navbar/DesktopPrimaryNav";
 import MobileMenu from "./navbar/MobileMenu";
-import { LogoutButton } from "@/components/logout-button";
 import { createClient } from "@/lib/supabase/server";
+import AuthButtons from "./navbar/AuthButtons"; // 👈 tiny client island
 
 const NAV_ITEMS: NavItem[] = [
+  { label: "Home", href: "/" },
   { label: "About Us", href: "/aboutus" },
   { label: "Properties", href: "/properties" },
+  { label: "Sell", href: "/sell" },
   { label: "Contact", href: "/contact" },
   { label: "Dashboard", href: "/dashboard" },
 ];
@@ -17,7 +19,7 @@ export default async function Navbar() {
   const {
     data: { session },
   } = await supabase.auth.getSession();
-  const user = session?.user ?? null;
+  const initialLoggedIn = !!session?.user;
 
   return (
     <header
@@ -31,38 +33,16 @@ export default async function Navbar() {
       aria-label="Site header"
     >
       <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand */}
         <Logo />
-
-        {/* Desktop nav */}
         <DesktopPrimaryNav items={NAV_ITEMS} />
 
-        {/* Desktop actions */}
-        <div className="hidden md:flex items-center gap-3">
-          {!user ? (
-            <>
-              <Link
-                href="/auth/login"
-                className="inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-95"
-                style={{ backgroundColor: "var(--primary)" }}
-              >
-                Login
-              </Link>
-              <Link
-                href="/auth/sign-up"
-                className="inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-95"
-                style={{ backgroundColor: "var(--accent)" }}
-              >
-                Get Started
-              </Link>
-            </>
-          ) : (
-            <LogoutButton />
-          )}
+        {/* Desktop actions (client island handles live flipping) */}
+        <div className="hidden lg:flex items-center gap-3">
+          <AuthButtons initialLoggedIn={initialLoggedIn} />
         </div>
 
-        {/* Mobile hamburger + panel */}
-        <MobileMenu items={NAV_ITEMS} loggedIn={!!user} />
+        {/* Mobile menu: pass initial state; it can render AuthButtons inside too */}
+        <MobileMenu items={NAV_ITEMS} loggedIn={initialLoggedIn} />
       </div>
     </header>
   );

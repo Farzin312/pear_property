@@ -1,4 +1,3 @@
-// components/reusable/PropertyCard.tsx
 import Image from "next/image";
 import Link from "next/link";
 
@@ -32,7 +31,6 @@ function formatPrice(n?: number | null) {
     maximumFractionDigits: 0,
   }).format(n);
 }
-
 function bedsBaths(b?: number | null, ba?: number | null) {
   const parts: string[] = [];
   if (b) parts.push(`${b} bd`);
@@ -43,22 +41,27 @@ function bedsBaths(b?: number | null, ba?: number | null) {
 export default function PropertyCard({
   p,
   hrefPrefix = "/properties",
+  hrefOverride,
   className = "",
   showFavorites = true,
+  /** When true, blur EVERYTHING (image, text, price) */
   obfuscate = false,
+  /** When true, card renders but link is disabled */
+  disableLink = false,
 }: {
   p: PublicProperty;
   hrefPrefix?: string;
+  hrefOverride?: string;
   className?: string;
   showFavorites?: boolean;
-  /** If true, blur all details except the main image and price */
   obfuscate?: boolean;
+  disableLink?: boolean;
 }) {
-  const href = `${hrefPrefix}/${p.property_url_key}`;
+  const href = hrefOverride ?? `${hrefPrefix}/${p.property_url_key}`;
 
   return (
     <article
-      className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-white ${className}`}
+      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-white ${className}`}
       style={{
         borderColor: BRAND.border,
         boxShadow:
@@ -73,53 +76,64 @@ export default function PropertyCard({
 
       <Link
         href={href}
-        className="focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+        className={`focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+          disableLink ? "pointer-events-none" : ""
+        }`}
         style={{ color: "inherit" }}
         aria-label={p.headline}
+        tabIndex={disableLink ? -1 : 0}
+        aria-disabled={disableLink || undefined}
       >
         <div className="relative aspect-[16/11] overflow-hidden">
           <Image
-            src={p.hero_image_url || "/images/hero/image1.jpg"}
+            src={p.hero_image_url || "/images/about/exterior.jpg"}
             alt={p.headline}
             fill
             sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            className={`object-cover transition-transform duration-300 group-hover:scale-[1.03] ${
+              obfuscate ? "blur-[5px] brightness-[0.75] scale-[1.02]" : ""
+            }`}
             priority={false}
             unoptimized
           />
         </div>
 
-        <div className="flex flex-1 flex-col gap-2 p-4">
-          <h3
-            className={`line-clamp-2 text-[15px] font-semibold tracking-tight ${
-              obfuscate ? "blur-[3px] select-none" : ""
-            }`}
-            style={{ color: BRAND.ink }}
-          >
-            {p.headline}
-          </h3>
-
-          {p.marketing_summary && (
-            <p
-              className={`line-clamp-2 text-[13px] ${
-                obfuscate ? "blur-[3px] select-none" : ""
+        <div className="flex flex-1 flex-col p-4">
+          <div className="flex flex-col gap-2 min-h-[120px]">
+            <h3
+              className={`line-clamp-2 text-[15px] font-semibold tracking-tight ${
+                obfuscate ? "blur-[6px] select-none" : ""
               }`}
-              style={{ color: "rgba(15,23,42,0.65)" }}
+              style={{ color: BRAND.ink }}
             >
-              {p.marketing_summary}
-            </p>
-          )}
+              {p.headline}
+            </h3>
 
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
-            {/* Price stays visible */}
-            <span className="font-semibold" style={{ color: BRAND.ink }}>
+            {p.marketing_summary && (
+              <p
+                className={`line-clamp-2 text-[13px] ${
+                  obfuscate ? "blur-[6px] select-none" : ""
+                }`}
+                style={{ color: "rgba(15,23,42,0.65)" }}
+              >
+                {p.marketing_summary}
+              </p>
+            )}
+          </div>
+
+          <div className="mt-auto text-sm">
+            <span
+              className={`font-semibold ${
+                obfuscate ? "blur-[6px] select-none" : ""
+              }`}
+              style={{ color: BRAND.ink }}
+            >
               {formatPrice(p.price_usd)}
             </span>
 
-            {/* Hide the separator & the rest when obfuscated */}
             {!obfuscate && (
               <>
-                <span aria-hidden className="text-[#0F172A]/25">
+                <span aria-hidden className="mx-2 text-[#0F172A]/25">
                   •
                 </span>
                 <span className="text-[#0F172A]/70">
@@ -127,7 +141,7 @@ export default function PropertyCard({
                 </span>
                 {p.city && (
                   <>
-                    <span aria-hidden className="text-[#0F172A]/25">
+                    <span aria-hidden className="mx-2 text-[#0F172A]/25">
                       •
                     </span>
                     <span className="text-[#0F172A]/70">
@@ -148,7 +162,7 @@ export default function PropertyCard({
             )}
             <span
               className={`underline underline-offset-2 ${
-                obfuscate ? "blur-[3px] select-none" : ""
+                obfuscate ? "blur-[6px] select-none" : ""
               }`}
             >
               View details
