@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import Logo from "@/components/reusable/Logo";
+import MobileNavLogo from "@/components/reusable/MobileNavLogo";
 import type { NavItem } from "./DesktopPrimaryNav";
 import LogoutAction from "@/components/auth/LogoutAction";
 import { createClient as createSupabaseClient } from "@/lib/supabase/client";
@@ -178,7 +178,7 @@ export default function MobileMenu({
                       </span>
                     </p>
                     <div className="mt-6 flex justify-center">
-                      <Logo />
+                      <MobileNavLogo />
                     </div>
                   </div>
                 </div>

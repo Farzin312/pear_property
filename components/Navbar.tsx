@@ -1,5 +1,5 @@
 // components/layout/Navbar.tsx (SERVER — keeps SEO)
-import Logo from "@/components/reusable/Logo";
+import NavLogo from "@/components/reusable/NavLogo";
 import DesktopPrimaryNav, { type NavItem } from "./navbar/DesktopPrimaryNav";
 import MobileMenu from "./navbar/MobileMenu";
 import { createClient } from "@/lib/supabase/server";
@@ -33,7 +33,7 @@ export default async function Navbar() {
       aria-label="Site header"
     >
       <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Logo />
+        <NavLogo />
         <DesktopPrimaryNav items={NAV_ITEMS} />
 
         {/* Desktop actions (client island handles live flipping) */}
