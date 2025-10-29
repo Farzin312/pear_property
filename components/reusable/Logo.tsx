@@ -9,10 +9,10 @@ export default function Logo() {
       className="group inline-flex items-center"
     >
       <Image
-        src="/logo.jpg"
+        src="/icon-512.png"
         alt="Pear Property logo"
-        width={165}
-        height={165}
+        width={70}
+        height={70}
         unoptimized
         className="rounded-md"
       />

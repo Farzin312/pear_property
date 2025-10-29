@@ -9,10 +9,10 @@ export default function MobileNavLogo() {
       className="group inline-flex items-center"
     >
       <Image
-        src="/navlogo.png"
-        alt="Pear Property logo"
-        width={160}
-        height={160}
+        src="/icon-512.png"
+        alt="Property Pear logo"
+        width={70}
+        height={65}
         unoptimized
         className="rounded-md"
       />
